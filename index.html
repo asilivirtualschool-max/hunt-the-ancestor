@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hunt the Ancestor · Primary & Secondary Sources</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --soil-dark:     #2c1a0e;
+  --soil-mid:      #5c3d1e;
+  --soil-light:    #8b5e3c;
+  --parchment:     #f4e8d0;
+  --parchment-dark:#dcc49a;
+  --cream:         #fdf6e8;
+  --bone:          #e8d5b0;
+  --gold:          #c9a84c;
+  --gold-light:    #e8c96c;
+  --rust:          #9b3a1a;
+  --forest:        #2e5e3e;
+  --sky:           #2f5f82;
+  --stone:         #7a7068;
+  --text-dark:     #1a0f05;
+  --text-mid:      #3d2410;
+  --success-bg:    #e4f4ec;
+  --fail-bg:       #fdf0ec;
+  --r: 4px;
+}
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--soil-dark);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, #3d1f08 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 30%, #1a0f05 0%, transparent 60%);
+  font-family: 'Crimson Text', Georgia, serif;
+  color: var(--parchment);
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* ═══════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════ */
+header {
+  width: 100%;
+  background: linear-gradient(180deg, #1a0f05 0%, var(--soil-dark) 100%);
+  border-bottom: 3px solid var(--gold);
+  padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; gap: 12px; flex-wrap: wrap;
+}
+.logo { font-family:'Cinzel',serif; font-size:1rem; color:var(--gold); letter-spacing:2px; }
+.logo span { color:var(--parchment-dark); font-size:.65rem; display:block; letter-spacing:4px; }
+
+.budget-display {
+  background:var(--soil-mid); border:2px solid var(--gold); border-radius:var(--r);
+  padding:5px 14px; text-align:center;
+}
+.budget-display .label { font-size:.6rem; letter-spacing:2px; text-transform:uppercase; color:var(--parchment-dark); }
+.budget-display .amount { font-family:'Cinzel',serif; font-size:1.2rem; color:var(--gold); }
+.budget-display .amount.low { color:var(--rust); animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
+
+.phase-track {
+  display:flex; align-items:center; gap:0;
+}
+.phase-step {
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  cursor:default;
+}
+.phase-dot {
+  width:10px; height:10px; border-radius:50%;
+  background:var(--soil-light); border:2px solid var(--stone);
+  transition:all .3s;
+}
+.phase-connector { width:16px; height:2px; background:var(--stone); margin:0 1px; margin-bottom:14px; }
+.phase-dot.active { background:var(--gold); border-color:var(--gold); box-shadow:0 0 8px var(--gold); }
+.phase-dot.done   { background:var(--forest); border-color:var(--forest); }
+.phase-lbl { font-size:.48rem; letter-spacing:.08em; text-transform:uppercase; color:var(--stone); white-space:nowrap; }
+.phase-step.active .phase-lbl { color:var(--gold); }
+.phase-step.done   .phase-lbl { color:#5a9e6a; }
+
+/* ═══════════════════════════════════════════
+   MAIN / SCREENS
+═══════════════════════════════════════════ */
+main { width:100%; max-width:900px; padding:28px 16px 60px; flex:1; }
+.screen { display:none; animation:fadeIn .45s ease; }
+.screen.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ═══════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════ */
+.card {
+  background:linear-gradient(135deg,#f4e8d0,#e8d5b0);
+  border:2px solid var(--parchment-dark); border-radius:var(--r);
+  padding:22px 26px; color:var(--text-dark); margin:14px 0; position:relative;
+}
+.card::before {
+  content:''; position:absolute; top:4px;left:4px;right:4px;bottom:4px;
+  border:1px solid rgba(139,94,60,.25); border-radius:2px; pointer-events:none;
+}
+.card h2 { font-family:'Cinzel',serif; font-size:1.2rem; color:var(--soil-mid); margin-bottom:10px; border-bottom:1px solid var(--parchment-dark); padding-bottom:6px; }
+.card p  { line-height:1.7; color:var(--text-mid); font-size:1rem; margin-bottom:6px; }
+
+.section-heading {
+  font-family:'Cinzel',serif; font-size:1rem; color:var(--gold); letter-spacing:2px;
+  text-transform:uppercase; margin:22px 0 10px;
+  display:flex; align-items:center; gap:10px;
+}
+.section-heading::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--gold),transparent); }
+
+.btn {
+  display:inline-block; padding:9px 24px; font-family:'Cinzel',serif;
+  font-size:.82rem; letter-spacing:2px; text-transform:uppercase;
+  cursor:pointer; border:none; border-radius:2px; transition:all .2s;
+}
+.btn-primary {
+  background:linear-gradient(135deg,var(--soil-mid),var(--soil-light));
+  color:var(--parchment); border:2px solid var(--gold);
+}
+.btn-primary:hover { background:linear-gradient(135deg,var(--gold),#e8b84c); color:var(--text-dark); transform:translateY(-1px); box-shadow:0 4px 14px rgba(201,168,76,.4); }
+.btn-primary:disabled { opacity:.35; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+.btn-group { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+
+.progress-bar  { height:7px; background:var(--soil-mid); border-radius:3px; overflow:hidden; margin:6px 0; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--gold),#e8b84c); border-radius:3px; transition:width .5s ease; }
+
+.choices-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:14px; }
+.choice-card {
+  background:linear-gradient(135deg,#f4e8d0,#ede0c0); border:2px solid var(--parchment-dark);
+  border-radius:var(--r); padding:16px; cursor:pointer; transition:all .2s; color:var(--text-dark);
+}
+.choice-card:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:0 5px 18px rgba(0,0,0,.25); }
+.choice-card.selected { border-color:var(--gold); background:linear-gradient(135deg,#fff8e8,#f4e8d0); box-shadow:0 0 0 2px var(--gold); }
+.choice-card.unavailable { opacity:.4; cursor:not-allowed; }
+.choice-card.unavailable:hover { transform:none; border-color:var(--parchment-dark); box-shadow:none; }
+.choice-card h3 { font-family:'Cinzel',serif; font-size:.9rem; color:var(--soil-mid); margin-bottom:5px; }
+.choice-card p  { font-size:.88rem; line-height:1.5; color:var(--text-mid); }
+.cost-badge    { display:inline-block; background:var(--soil-mid); color:var(--gold); font-family:'Cinzel',serif; font-size:.75rem; padding:2px 7px; border-radius:2px; margin-top:7px; }
+.benefit-badge { display:inline-block; background:var(--forest); color:#d4f0d4; font-size:.72rem; padding:2px 7px; border-radius:2px; margin-top:3px; }
+
+.findings-log {
+  background:rgba(0,0,0,.3); border:1px solid var(--soil-light); border-radius:var(--r);
+  padding:10px 14px; max-height:140px; overflow-y:auto; font-size:.83rem; line-height:1.7; color:var(--parchment-dark);
+}
+.findings-log::-webkit-scrollbar { width:3px; }
+.findings-log::-webkit-scrollbar-thumb { background:var(--gold); }
+.find-entry { display:flex; gap:7px; align-items:flex-start; }
+.find-entry .time { color:var(--stone); font-style:italic; flex-shrink:0; }
+.find-entry.highlight { color:var(--gold); }
+
+.notification {
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--soil-mid); border:2px solid var(--gold); border-radius:var(--r);
+  padding:10px 22px; font-family:'Cinzel',serif; font-size:.82rem; color:var(--parchment);
+  z-index:1000; transition:transform .3s ease; max-width:360px; text-align:center;
+}
+.notification.show { transform:translateX(-50%) translateY(0); }
+.notification.error   { border-color:var(--rust);   color:#ffb8a0; }
+.notification.success { border-color:var(--forest);  color:#c0ffc0; }
+
+/* ── GAME SPECIFIC ─────────────────────── */
+.intro-hero { text-align:center; padding:36px 0 28px; }
+.intro-hero h1 { font-family:'Cinzel',serif; font-size:clamp(2rem,6vw,3.2rem); color:var(--gold); letter-spacing:4px; text-shadow:0 0 40px rgba(201,168,76,.4); line-height:1.2; }
+.intro-hero .subtitle { font-family:'Cinzel',serif; font-size:clamp(.75rem,2vw,.9rem); letter-spacing:6px; color:var(--parchment-dark); margin-top:6px; text-transform:uppercase; }
+
+.tool-row {
+  display:flex; align-items:center; gap:10px; padding:11px; border:1px solid var(--parchment-dark);
+  border-radius:var(--r); margin-bottom:7px; cursor:pointer; transition:all .2s;
+  background:rgba(244,232,208,.05);
+}
+.tool-row:hover  { border-color:var(--gold); background:rgba(244,232,208,.1); }
+.tool-row.selected { border-color:var(--gold); background:rgba(201,168,76,.15); }
+.tool-icon { font-size:1.8rem; flex-shrink:0; }
+.tool-info { flex:1; }
+.tool-info h4 { font-family:'Cinzel',serif; font-size:.88rem; color:var(--gold); }
+.tool-info p  { font-size:.82rem; color:var(--parchment-dark); }
+.tool-stats { text-align:right; font-size:.78rem; }
+.tool-stats .cost { color:var(--rust); }
+.tool-stats .time { color:#7ab3c9; }
+
+.trench-grid { display:grid; gap:4px; max-width:400px; margin:14px auto; }
+.trench-cell {
+  aspect-ratio:1; border:2px solid var(--soil-light); border-radius:2px;
+  cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center;
+  font-size:1.1rem; overflow:hidden;
+}
+.trench-cell.unexcavated { background:linear-gradient(135deg,#6b4726,#8b5e3c); }
+.trench-cell.unexcavated:hover { border-color:var(--gold); background:linear-gradient(135deg,#7a5530,#9d6e46); transform:scale(1.05); }
+.trench-cell.digging { background:linear-gradient(135deg,#4a3020,#5c3d1e); animation:dig .5s ease infinite alternate; }
+@keyframes dig { from{background:linear-gradient(135deg,#4a3020,#5c3d1e)} to{background:linear-gradient(135deg,#3d2010,#4a3020)} }
+.trench-cell.excavated-empty { background:linear-gradient(135deg,#3a2515,#4a3018); border-color:var(--stone); cursor:default; }
+.trench-cell.excavated-find  { background:linear-gradient(135deg,#3a2515,#4a3018); border-color:var(--gold);  cursor:default; }
+.trench-cell.target-hint { animation:glow 1.5s ease infinite alternate; }
+@keyframes glow { from{box-shadow:inset 0 0 10px rgba(201,168,76,.15)} to{box-shadow:inset 0 0 22px rgba(201,168,76,.5)} }
+
+.report-item {
+  display:flex; align-items:flex-start; gap:12px; padding:13px;
+  border:1px solid var(--parchment-dark); border-radius:var(--r); margin-bottom:7px;
+  background:rgba(244,232,208,.04); transition:all .2s;
+}
+.report-item.purchased { border-color:var(--forest); background:rgba(74,124,89,.1); }
+.report-icon { font-size:1.7rem; flex-shrink:0; }
+.report-info { flex:1; }
+.report-info h4 { font-family:'Cinzel',serif; font-size:.88rem; color:var(--gold); margin-bottom:3px; }
+.report-info p  { font-size:.83rem; color:var(--parchment-dark); line-height:1.5; }
+.report-action { flex-shrink:0; }
+
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:18px 0; }
+.stat-box { background:rgba(244,232,208,.06); border:1px solid var(--parchment-dark); border-radius:var(--r); padding:12px; text-align:center; }
+.stat-box .val { font-family:'Cinzel',serif; font-size:1.4rem; color:var(--gold); }
+.stat-box .lbl { font-size:.7rem; color:var(--parchment-dark); text-transform:uppercase; letter-spacing:1px; }
+
+.result-hero { text-align:center; padding:28px 0; }
+.result-hero h1 { font-family:'Cinzel',serif; font-size:clamp(1.7rem,5vw,2.8rem); letter-spacing:3px; }
+.result-hero h1.success { color:var(--gold); }
+.result-hero h1.fail    { color:var(--rust); }
+
+.face-container { width:220px; height:260px; margin:20px auto; position:relative; }
+.face-part { transition:opacity 1s ease; }
+
+/* ═══════════════════════════════════════════
+   TRAINING MODULE
+═══════════════════════════════════════════ */
+.training-intro {
+  text-align:center; padding:32px 0 20px;
+}
+.training-intro h1 { font-family:'Cinzel',serif; font-size:clamp(1.6rem,4vw,2.4rem); color:var(--gold); letter-spacing:3px; }
+.training-intro p  { color:var(--parchment-dark); font-size:1.05rem; margin-top:8px; line-height:1.7; max-width:600px; margin-left:auto; margin-right:auto; }
+
+.lesson-track {
+  display:flex; gap:6px; justify-content:center; margin:16px 0 24px; flex-wrap:wrap;
+}
+.lesson-pip {
+  width:36px; height:36px; border-radius:50%; border:2px solid var(--stone);
+  background:var(--soil-mid); display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif; font-size:.75rem; color:var(--stone); transition:all .3s;
+}
+.lesson-pip.active { border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(201,168,76,.5); }
+.lesson-pip.done   { border-color:var(--forest); background:var(--forest); color:#d4f0d4; }
+.lesson-pip-connector { width:20px; height:2px; background:var(--stone); margin:auto 0; margin-bottom:0; align-self:center; }
+
+.lesson-card {
+  background:linear-gradient(160deg,#f6ead2 0%,#eadbb8 100%);
+  border:2px solid var(--parchment-dark); border-radius:var(--r);
+  color:var(--text-dark); margin-bottom:16px; overflow:hidden;
+  box-shadow:0 3px 16px rgba(0,0,0,.2);
+}
+.lesson-header {
+  display:flex; align-items:center; gap:14px; padding:18px 22px;
+  border-bottom:2px solid var(--parchment-dark); background:linear-gradient(135deg,#f4e8d0,#e0cfa8);
+  cursor:pointer; transition:background .2s;
+}
+.lesson-header:hover { background:linear-gradient(135deg,#faf0da,#e8d8b0); }
+.lesson-header.locked { cursor:not-allowed; opacity:.5; }
+.lesson-num {
+  width:38px; height:38px; border-radius:50%; background:var(--soil-mid); border:2px solid var(--gold);
+  display:flex; align-items:center; justify-content:center; font-family:'Cinzel',serif; font-size:.9rem; color:var(--gold); flex-shrink:0;
+}
+.lesson-num.done { background:var(--forest); border-color:var(--forest); color:#d4f0d4; }
+.lesson-title-wrap { flex:1; }
+.lesson-title-wrap h3 { font-family:'Cinzel',serif; font-size:1.05rem; color:var(--soil-mid); }
+.lesson-title-wrap .obj-ref { font-size:.72rem; color:var(--stone); letter-spacing:.1em; text-transform:uppercase; margin-top:2px; }
+.lesson-chevron { font-size:.9rem; color:var(--stone); transition:transform .3s; }
+.lesson-header.open .lesson-chevron { transform:rotate(90deg); }
+
+.lesson-body { display:none; padding:22px; }
+.lesson-body.open { display:block; animation:fadeIn .3s ease; }
+
+.lesson-body h4 { font-family:'Cinzel',serif; font-size:.95rem; color:var(--soil-mid); margin:16px 0 6px; }
+.lesson-body p  { font-size:.96rem; line-height:1.75; color:var(--text-mid); margin-bottom:10px; }
+.lesson-body ul { padding-left:18px; }
+.lesson-body li { font-size:.95rem; line-height:1.7; color:var(--text-mid); margin-bottom:4px; }
+
+.example-box {
+  background:rgba(44,26,14,.08); border-left:4px solid var(--gold); border-radius:0 var(--r) var(--r) 0;
+  padding:14px 16px; margin:14px 0;
+}
+.example-box .ex-label { font-family:'Cinzel',serif; font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+.example-box p { font-size:.9rem; color:var(--text-mid); margin:0; line-height:1.6; }
+
+.definition-box {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0;
+}
+.def-card {
+  background:rgba(44,26,14,.06); border:1px solid var(--parchment-dark); border-radius:var(--r); padding:12px 14px;
+}
+.def-card h5 { font-family:'Cinzel',serif; font-size:.82rem; color:var(--sky); margin-bottom:4px; }
+.def-card p  { font-size:.84rem; color:var(--text-mid); line-height:1.5; margin:0; }
+
+/* Mini-check in lessons */
+.mini-check { margin-top:18px; border-top:1px solid var(--parchment-dark); padding-top:16px; }
+.mini-check h4 { font-family:'Cinzel',serif; font-size:.9rem; color:var(--rust); margin-bottom:10px; }
+.mc-question { font-size:.94rem; color:var(--text-dark); line-height:1.6; margin-bottom:10px; }
+.mc-opts { display:flex; flex-direction:column; gap:7px; }
+.mc-opt {
+  display:flex; align-items:flex-start; gap:9px;
+  background:rgba(244,232,208,.6); border:1.5px solid var(--parchment-dark); border-radius:3px;
+  padding:9px 12px; cursor:pointer; font-family:'Crimson Text',serif; font-size:.9rem;
+  color:var(--text-dark); transition:all .15s; text-align:left;
+}
+.mc-opt:hover:not(:disabled) { border-color:var(--gold); background:rgba(244,232,208,.9); transform:translateX(3px); }
+.mc-opt:disabled { cursor:default; }
+.mc-opt .opt-ltr {
+  flex-shrink:0; width:20px; height:20px; border-radius:50%; background:var(--parchment-dark);
+  border:1.5px solid var(--soil-light); display:flex; align-items:center; justify-content:center;
+  font-size:.68rem; font-weight:600; color:var(--soil-mid); margin-top:1px;
+}
+.mc-opt.correct-ans { background:#e4f4ec; border-color:#9cceae; }
+.mc-opt.wrong-ans   { background:#fdeae4; border-color:#e8a898; }
+.mc-opt.correct-ans .opt-ltr { background:var(--forest); color:#fff; border-color:var(--forest); }
+.mc-opt.wrong-ans   .opt-ltr { background:var(--rust);   color:#fff; border-color:var(--rust);   }
+.mc-tf { display:flex; gap:10px; }
+.mc-tf-btn {
+  flex:1; padding:10px; border-radius:3px; border:1.5px solid var(--parchment-dark);
+  background:rgba(244,232,208,.6); font-family:'Cinzel',serif; font-size:.88rem;
+  cursor:pointer; transition:all .15s; color:var(--text-dark);
+}
+.mc-tf-btn:hover:not(:disabled) { border-color:var(--gold); background:rgba(244,232,208,.9); }
+.mc-tf-btn:disabled { cursor:default; }
+.mc-tf-btn.correct-ans { background:#e4f4ec; border-color:#9cceae; color:var(--forest); }
+.mc-tf-btn.wrong-ans   { background:#fdeae4; border-color:#e8a898; color:var(--rust);   }
+.mini-feedback {
+  display:none; margin-top:10px; padding:10px 13px; border-radius:3px; font-size:.88rem;
+  line-height:1.6; border-left:3px solid; animation:fadeIn .3s ease;
+}
+.mini-feedback.correct   { background:#e8f5ee; border-color:var(--forest); color:#1a4a2e; display:block; }
+.mini-feedback.incorrect { background:#fdf0ec; border-color:var(--rust);   color:#5a1a0a; display:block; }
+
+.lesson-complete-btn {
+  display:none; margin-top:14px; padding:9px 20px; background:var(--forest); color:#d4f4e0;
+  border:none; border-radius:3px; font-family:'Cinzel',serif; font-size:.82rem; letter-spacing:1px;
+  cursor:pointer; transition:all .2s;
+}
+.lesson-complete-btn:hover { background:#2a7048; transform:translateY(-1px); }
+.lesson-complete-btn.show { display:inline-block; }
+
+/* ═══════════════════════════════════════════
+   WORKBOOK / QUIZ
+═══════════════════════════════════════════ */
+.workbook-intro { text-align:center; padding:28px 0 16px; }
+.workbook-intro h1 { font-family:'Cinzel',serif; font-size:clamp(1.5rem,4vw,2.2rem); color:var(--gold); letter-spacing:3px; }
+.workbook-intro p  { color:var(--parchment-dark); margin-top:8px; font-size:1rem; line-height:1.7; }
+
+.wb-progress-wrap {
+  display:flex; align-items:center; gap:10px; margin:16px 0;
+}
+.wb-progress-label { font-size:.78rem; color:var(--parchment-dark); white-space:nowrap; font-style:italic; }
+.wb-score-chip { font-family:'Cinzel',serif; font-size:.85rem; color:var(--gold); white-space:nowrap; }
+
+.qsec-divider {
+  display:flex; align-items:center; gap:10px; margin:28px 0 12px;
+}
+.qsec-divider .qsec-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+.qsec-divider .qsec-name { font-family:'Cinzel',serif; font-size:.78rem; font-style:italic; color:var(--gold); white-space:nowrap; letter-spacing:.08em; }
+
+.q-card {
+  background:linear-gradient(135deg,#f4e8d0,#e8d5b0);
+  border:2px solid var(--parchment-dark); border-radius:var(--r);
+  padding:22px 24px 18px; margin-bottom:12px; color:var(--text-dark);
+  box-shadow:0 2px 14px rgba(0,0,0,.12); position:relative; overflow:hidden;
+  transition:box-shadow .2s;
+}
+.q-card::before { content:''; position:absolute; top:0;left:0; width:4px; height:100%; background:var(--parchment-dark); transition:background .3s; }
+.q-card.correct   { background:linear-gradient(135deg,#e8f5ee,#d8ead8); border-color:#b8d9c5; }
+.q-card.correct::before   { background:var(--forest); }
+.q-card.incorrect { background:linear-gradient(135deg,#fdf0ec,#f4e0d8); border-color:#e8c4b8; }
+.q-card.incorrect::before { background:var(--rust); }
+
+.q-meta { display:flex; align-items:center; gap:7px; margin-bottom:8px; }
+.q-num  { font-size:.68rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--stone); }
+.q-badge {
+  font-size:.65rem; letter-spacing:.1em; text-transform:uppercase; padding:2px 6px;
+  border-radius:2px; background:var(--bone); color:var(--stone); border:1px solid var(--parchment-dark);
+}
+.badge-def  { background:#eee8d8; color:#7a5a20; border-color:#d9c898; }
+.badge-app  { background:#e8f0f8; color:#2f5f82; border-color:#b0c8e0; }
+.badge-ana  { background:#f0ece4; color:#6a4a28; border-color:#c8b890; }
+.badge-eval { background:#f5ece8; color:#7a3018; border-color:#d8b0a0; }
+
+.q-text { font-size:.97rem; line-height:1.65; color:var(--text-dark); margin-bottom:14px; }
+.q-text strong { color:var(--rust); }
+.q-text em { font-style:italic; }
+
+.wb-opts { display:grid; gap:7px; }
+.wb-opt {
+  display:flex; align-items:flex-start; gap:9px; width:100%;
+  background:rgba(253,246,232,.8); border:1.5px solid #ddd0b6; border-radius:3px;
+  padding:10px 13px; cursor:pointer; font-family:'Crimson Text',serif; font-size:.92rem;
+  color:var(--text-dark); line-height:1.5; text-align:left; transition:all .15s;
+}
+.wb-opt:hover:not(:disabled) { background:rgba(253,246,232,1); border-color:var(--gold); transform:translateX(3px); }
+.wb-opt:disabled { cursor:default; transform:none !important; }
+.wb-opt-ltr {
+  flex-shrink:0; width:21px; height:21px; border-radius:50%;
+  background:var(--bone); border:1.5px solid #c8b890; display:flex; align-items:center;
+  justify-content:center; font-size:.68rem; font-weight:600; color:var(--stone); margin-top:1px;
+  transition:all .15s;
+}
+.wb-opt.correct-ans  { background:#e4f4ec; border-color:#9cceae; }
+.wb-opt.wrong-ans    { background:#fdeae4; border-color:#e8a898; }
+.wb-opt.correct-ans .wb-opt-ltr { background:var(--forest); color:#fff; border-color:var(--forest); }
+.wb-opt.wrong-ans   .wb-opt-ltr { background:var(--rust);   color:#fff; border-color:var(--rust);   }
+
+.wb-tf { display:flex; gap:8px; }
+.wb-tf-btn {
+  flex:1; padding:11px; border-radius:3px; border:1.5px solid #ddd0b6;
+  background:rgba(253,246,232,.8); font-family:'Cinzel',serif; font-size:.9rem;
+  cursor:pointer; transition:all .15s; color:var(--text-dark);
+}
+.wb-tf-btn:hover:not(:disabled) { border-color:var(--gold); background:rgba(253,246,232,1); transform:translateY(-2px); }
+.wb-tf-btn:disabled { cursor:default; transform:none !important; }
+.wb-tf-btn.correct-ans { background:#e4f4ec; border-color:#9cceae; color:var(--forest); }
+.wb-tf-btn.wrong-ans   { background:#fdeae4; border-color:#e8a898; color:var(--rust);   }
+
+.wb-feedback {
+  display:none; margin-top:12px; padding:11px 14px; border-radius:3px;
+  font-size:.88rem; line-height:1.6; border-left:3px solid; animation:fadeIn .3s ease;
+}
+.wb-feedback.correct   { background:#e8f5ee; border-color:var(--forest); color:#1a4a2e; }
+.wb-feedback.incorrect { background:#fdf0ec; border-color:var(--rust);   color:#5a1a0a; }
+.wb-feedback .fb-sco   { display:block; font-size:.76rem; color:var(--stone); margin-top:3px; font-style:italic; }
+
+/* ═══════════════════════════════════════════
+   CERTIFICATE / FINAL RESULTS
+═══════════════════════════════════════════ */
+.cert-wrap {
+  background:linear-gradient(160deg,#f6ead2 0%,#e8d4b0 100%);
+  border:3px solid var(--gold); border-radius:var(--r); padding:36px 32px;
+  color:var(--text-dark); text-align:center; margin:12px 0;
+  box-shadow:0 0 0 6px rgba(201,168,76,.15), 0 8px 32px rgba(0,0,0,.3);
+  position:relative;
+}
+.cert-wrap::before {
+  content:''; position:absolute; top:8px;left:8px;right:8px;bottom:8px;
+  border:1px solid rgba(201,168,76,.3); border-radius:2px; pointer-events:none;
+}
+.cert-badge {
+  width:80px; height:80px; border-radius:50%; margin:0 auto 16px;
+  display:flex; align-items:center; justify-content:center;
+  border:3px solid var(--gold); font-size:2.4rem;
+}
+.cert-badge.gold-badge   { background:linear-gradient(135deg,#c9a84c,#e8c86c); }
+.cert-badge.silver-badge { background:linear-gradient(135deg,#8a8a8a,#c0c0c0); }
+.cert-badge.bronze-badge { background:linear-gradient(135deg,#8b5e3c,#c8946c); }
+.cert-badge.fail-badge   { background:linear-gradient(135deg,#5c3d1e,#8b5e3c); }
+.cert-title { font-family:'Cinzel',serif; font-size:clamp(1.5rem,4vw,2rem); color:var(--soil-mid); letter-spacing:3px; margin-bottom:6px; }
+.cert-name  { font-family:'Cinzel',serif; font-size:1rem; color:var(--stone); letter-spacing:2px; margin-bottom:20px; font-style:italic; }
+.cert-scores {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:20px 0;
+}
+.cert-score-box {
+  background:rgba(44,26,14,.07); border:1px solid var(--parchment-dark); border-radius:var(--r); padding:12px;
+}
+.cert-score-box .csv { font-family:'Cinzel',serif; font-size:1.6rem; color:var(--gold); }
+.cert-score-box .csl { font-size:.72rem; color:var(--stone); text-transform:uppercase; letter-spacing:1px; }
+
+.obj-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:9px; margin:18px 0; text-align:left;
+}
+.obj-item {
+  background:rgba(44,26,14,.06); border-radius:3px; padding:11px 13px;
+  border-left:3px solid var(--parchment-dark);
+}
+.obj-item.met     { border-color:var(--forest); background:rgba(46,94,62,.08); }
+.obj-item.not-met { border-color:var(--rust);   background:rgba(155,58,26,.06); }
+.obj-item h4 { font-family:'Cinzel',serif; font-size:.78rem; color:var(--text-dark); margin-bottom:3px; }
+.obj-item p  { font-size:.74rem; color:var(--stone); line-height:1.4; }
+.obj-status  { font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:.1em; margin-top:5px; }
+.obj-item.met     .obj-status { color:var(--forest); }
+.obj-item.not-met .obj-status { color:var(--rust);   }
+
+@media(max-width:560px) {
+  header { justify-content:center; }
+  .phase-connector { width:8px; }
+  .choices-grid { grid-template-columns:1fr; }
+  .definition-box { grid-template-columns:1fr; }
+  .wb-tf { flex-direction:column; }
+}
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-thumb { background:var(--soil-light); }
+</style>
+</head>
+<body>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="logo">HUNT THE ANCESTOR<span>BBC HISTORY · GRADE 5 SOCIAL STUDIES</span></div>
+  <div class="budget-display" id="budgetWrap">
+    <div class="label">Budget Remaining</div>
+    <div class="amount" id="budgetDisplay">£12,000</div>
+  </div>
+  <!-- Phase track: 7 steps -->
+  <div class="phase-track" id="phaseTrack">
+    <div class="phase-step active" id="pstep0"><div class="phase-dot" id="dot0"></div><div class="phase-lbl">Survey</div></div>
+    <div class="phase-connector"></div>
+    <div class="phase-step" id="pstep1"><div class="phase-dot" id="dot1"></div><div class="phase-lbl">Plan</div></div>
+    <div class="phase-connector"></div>
+    <div class="phase-step" id="pstep2"><div class="phase-dot" id="dot2"></div><div class="phase-lbl">Dig</div></div>
+    <div class="phase-connector"></div>
+    <div class="phase-step" id="pstep3"><div class="phase-dot" id="dot3"></div><div class="phase-lbl">Analyse</div></div>
+    <div class="phase-connector"></div>
+    <div class="phase-step" id="pstep4"><div class="phase-dot" id="dot4"></div><div class="phase-lbl">Report</div></div>
+    <div class="phase-connector"></div>
+    <div class="phase-step" id="pstep5"><div class="phase-dot" id="dot5"></div><div class="phase-lbl">Training</div></div>
+    <div class="phase-connector"></div>
+    <div class="phase-step" id="pstep6"><div class="phase-dot" id="dot6"></div><div class="phase-lbl">Workbook</div></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══════════ SCREEN 0: INTRO ══════════ -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-hero">
+    <h1>HUNT THE ANCESTOR</h1>
+    <div class="subtitle">A rescue excavation · Greenshire, England</div>
+  </div>
+  <svg viewBox="0 0 600 190" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:620px;display:block;margin:0 auto 20px;border:1px solid #5c3d1e;border-radius:4px;">
+    <rect width="600" height="120" fill="#7ab3c9" opacity=".55"/>
+    <ellipse cx="120" cy="30" rx="50" ry="17" fill="white" opacity=".65"/>
+    <ellipse cx="148" cy="24" rx="34" ry="13" fill="white" opacity=".65"/>
+    <ellipse cx="440" cy="44" rx="44" ry="15" fill="white" opacity=".6"/>
+    <ellipse cx="80" cy="128" rx="118" ry="48" fill="#4a7c59" opacity=".55"/>
+    <ellipse cx="540" cy="124" rx="108" ry="44" fill="#3d6b4a" opacity=".5"/>
+    <rect y="108" width="600" height="82" fill="#6b8c45"/>
+    <line x1="0" y1="122" x2="600" y2="122" stroke="#5a7a38" strokeWidth="1" opacity=".4"/>
+    <line x1="0" y1="137" x2="600" y2="137" stroke="#5a7a38" strokeWidth="1" opacity=".4"/>
+    <line x1="0" y1="152" x2="600" y2="152" stroke="#5a7a38" strokeWidth="1" opacity=".4"/>
+    <line x1="0" y1="167" x2="600" y2="167" stroke="#5a7a38" strokeWidth="1" opacity=".4"/>
+    <rect x="230" y="113" width="140" height="69" rx="2" fill="#8b5e3c" opacity=".75"/>
+    <rect x="240" y="118" width="120" height="58" rx="1" fill="#5c3d1e"/>
+    <ellipse cx="390" cy="156" rx="33" ry="13" fill="#8b5e3c" opacity=".75"/>
+    <rect x="230" y="108" width="4" height="17" fill="#c9a84c"/>
+    <rect x="368" y="108" width="4" height="17" fill="#c9a84c"/>
+    <line x1="232" y1="110" x2="370" y2="110" stroke="#c9a84c" strokeWidth="1" strokeDasharray="4,3"/>
+    <circle cx="295" cy="144" r="7" fill="#f4e8d0"/>
+    <rect x="291" y="151" width="8" height="16" rx="2" fill="#5c6b4a"/>
+    <line x1="299" y1="158" x2="310" y2="164" stroke="#5c6b4a" strokeWidth="2"/>
+    <line x1="310" y1="164" x2="317" y2="170" stroke="#c9a84c" strokeWidth="2"/>
+    <rect x="480" y="88" width="68" height="38" rx="2" fill="#7a7068" opacity=".65"/>
+    <text x="484" y="86" fontFamily="monospace" fontSize="7" fill="#c9a84c">⚠ QUARRY ZONE</text>
+  </svg>
+  <div class="card">
+    <h2>Mission Briefing</h2>
+    <p>A prehistoric burial site has been discovered in Greenshire — but a quarry company has planning permission to develop the land within weeks. You have been hired to conduct a <strong>rescue excavation</strong> before the site is destroyed forever.</p>
+    <p>Uncover the buried remains, recover enough evidence to identify who this person was, and reconstruct their face. Then — like every professional archaeologist — you will complete a <strong>training module</strong> and <strong>assessment workbook</strong> before filing your report.</p>
+    <p>Budget: <strong>£12,000</strong>. Every decision costs money. Choose wisely.</p>
+    <div class="btn-group"><button class="btn btn-primary" onclick="startGame()">Begin Excavation →</button></div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 1: SURVEY ══════════ -->
+<div class="screen" id="screen-survey">
+  <div class="section-heading">Phase 1 — Pre-Excavation Survey</div>
+  <div class="card">
+    <h2>Gathering Evidence</h2>
+    <p>Before digging begins, gather information about the site. Each survey method costs money but may reveal vital clues. You may select multiple options.</p>
+  </div>
+  <div class="choices-grid">
+    <div class="choice-card" id="survey-aerial" onclick="toggleSurvey('aerial',800)">
+      <h3>✈ Aerial Photography</h3>
+      <p>A light aircraft photographs the field from above. Cropmarks and soil patterns may reveal buried features.</p>
+      <div><span class="cost-badge">£800</span></div>
+      <div><span class="benefit-badge">+Reveals field layout</span></div>
+    </div>
+    <div class="choice-card" id="survey-geophys" onclick="toggleSurvey('geophys',1400)">
+      <h3>📡 Geophysical Survey</h3>
+      <p>Magnetometry and resistivity surveys detect subsurface anomalies. Helps pinpoint exactly where to place trenches.</p>
+      <div><span class="cost-badge">£1,400</span></div>
+      <div><span class="benefit-badge">+Reveals buried features</span></div>
+    </div>
+    <div class="choice-card" id="survey-fieldwalk" onclick="toggleSurvey('fieldwalk',400)">
+      <h3>🚶 Field Walking Survey</h3>
+      <p>Volunteers systematically walk the field collecting surface artefacts.</p>
+      <div><span class="cost-badge">£400</span></div>
+      <div><span class="benefit-badge">+Surface finds</span></div>
+    </div>
+    <div class="choice-card" id="survey-map" onclick="toggleSurvey('map',200)">
+      <h3>🗺 Historic Map Research</h3>
+      <p>Consult old Ordnance Survey and tithe maps for the area.</p>
+      <div><span class="cost-badge">£200</span></div>
+      <div><span class="benefit-badge">+Historical context</span></div>
+    </div>
+  </div>
+  <div class="card" id="surveyResultCard" style="display:none;margin-top:14px;">
+    <h2>Survey Findings</h2>
+    <p id="surveyResultText"></p>
+  </div>
+  <div class="btn-group"><button class="btn btn-primary" onclick="completeSurvey()">Continue to Planning →</button></div>
+</div>
+
+<!-- ══════════ SCREEN 2: PLANNING ══════════ -->
+<div class="screen" id="screen-planning">
+  <div class="section-heading">Phase 2 — Site Planning</div>
+  <div class="card">
+    <h2>Choose Your Excavation Strategy</h2>
+    <p>Based on your survey findings, decide how to approach the excavation. A larger trench area increases the chance of finding the burial but costs more.</p>
+  </div>
+  <svg id="sitePlanSVG" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;display:block;margin:0 auto 14px;border:1px solid #5c3d1e;border-radius:4px;background:#5a7832;">
+    <rect width="400" height="300" fill="#5a7832"/>
+    <line x1="0" y1="50"  x2="400" y2="50"  stroke="#4a6828" strokeWidth="1" opacity=".5"/>
+    <line x1="0" y1="100" x2="400" y2="100" stroke="#4a6828" strokeWidth="1" opacity=".5"/>
+    <line x1="0" y1="150" x2="400" y2="150" stroke="#4a6828" strokeWidth="1" opacity=".5"/>
+    <line x1="0" y1="200" x2="400" y2="200" stroke="#4a6828" strokeWidth="1" opacity=".5"/>
+    <line x1="0" y1="250" x2="400" y2="250" stroke="#4a6828" strokeWidth="1" opacity=".5"/>
+    <rect x="0" y="0" width="400" height="12" fill="#2d5a1a"/>
+    <rect x="0" y="288" width="400" height="12" fill="#2d5a1a"/>
+    <rect x="0" y="0" width="12" height="300" fill="#2d5a1a"/>
+    <rect x="388" y="0" width="12" height="300" fill="#2d5a1a"/>
+    <circle id="aerialAnom"  cx="210" cy="155" r="55" fill="none" stroke="#c9a84c" strokeWidth="1.5" strokeDasharray="5,4" opacity="0"/>
+    <rect   id="geophysAnom" x="175" y="120" width="70" height="70" rx="4" fill="rgba(201,168,76,.1)" stroke="#c9a84c" strokeWidth="2" opacity="0"/>
+    <rect id="trench-small-outline"  x="190" y="135" width="40"  height="40"  rx="2" fill="rgba(139,94,60,.12)" stroke="#8b5e3c" strokeWidth="2" opacity=".3"/>
+    <rect id="trench-medium-outline" x="170" y="120" width="80"  height="70"  rx="2" fill="rgba(139,94,60,.12)" stroke="#8b5e3c" strokeWidth="2" opacity=".3"/>
+    <rect id="trench-large-outline"  x="140" y="100" width="130" height="110" rx="2" fill="rgba(139,94,60,.12)" stroke="#8b5e3c" strokeWidth="2" opacity=".3"/>
+    <text x="360" y="32" fontFamily="serif" fontSize="10" fill="#c9a84c">N</text>
+    <line x1="365" y1="35" x2="365" y2="52" stroke="#c9a84c" strokeWidth="1.5"/>
+    <polygon points="365,35 361,46 365,43 369,46" fill="#c9a84c"/>
+    <line x1="20" y1="268" x2="70" y2="268" stroke="#c9a84c" strokeWidth="1.5"/>
+    <text x="24" y="280" fontFamily="serif" fontSize="8" fill="#c9a84c">10m</text>
+    <text x="30" y="28" fontFamily="serif" fontSize="9" fill="#c9a84c" fontStyle="italic">GREENSHIRE · FIELD A</text>
+  </svg>
+  <div class="choices-grid">
+    <div class="choice-card" id="plan-small"  onclick="selectPlan('small')">
+      <h3>🔲 Small Sample Trench</h3>
+      <p>A single 4m × 4m evaluation trench. Cheap, but if the burial is outside your trench you'll miss it.</p>
+      <div><span class="cost-badge">£600</span></div><div><span class="benefit-badge">Low risk, low coverage</span></div>
+    </div>
+    <div class="choice-card" id="plan-medium" onclick="selectPlan('medium')">
+      <h3>⬛ Medium Area Excavation</h3>
+      <p>Open a 10m × 8m area — a balanced approach covering the likely burial zone.</p>
+      <div><span class="cost-badge">£1,200</span></div><div><span class="benefit-badge">Recommended approach</span></div>
+    </div>
+    <div class="choice-card" id="plan-large"  onclick="selectPlan('large')">
+      <h3>🟫 Full Field Excavation</h3>
+      <p>Strip the entire zone of interest — guarantees finding the burial, but leaves less budget for analysis.</p>
+      <div><span class="cost-badge">£2,200</span></div><div><span class="benefit-badge">High certainty</span></div>
+    </div>
+  </div>
+  <div class="btn-group"><button class="btn btn-primary" id="planContinueBtn" onclick="completePlanning()" disabled>Deploy JCB →</button></div>
+</div>
+
+<!-- ══════════ SCREEN 3: EXCAVATION ══════════ -->
+<div class="screen" id="screen-excavation">
+  <div class="section-heading">Phase 3 — Excavation</div>
+  <div class="card">
+    <h2>Choose Your Excavation Tool</h2>
+    <p>Select a tool then click squares to dig. Careful hand tools may recover more detail; mechanical tools are fast but risk damaging finds.</p>
+    <div id="toolSelector" style="margin-top:12px;">
+      <div class="tool-row selected" id="tool-trowel"  onclick="selectTool('trowel')">
+        <div class="tool-icon">🔨</div>
+        <div class="tool-info"><h4>Trowel</h4><p>Precise hand excavation — recovers maximum detail</p></div>
+        <div class="tool-stats"><div class="cost">£80/sq</div><div class="time">Slow</div></div>
+      </div>
+      <div class="tool-row" id="tool-mattock" onclick="selectTool('mattock')">
+        <div class="tool-icon">⛏</div>
+        <div class="tool-info"><h4>Mattock</h4><p>Faster removal, may miss small finds</p></div>
+        <div class="tool-stats"><div class="cost">£50/sq</div><div class="time">Medium</div></div>
+      </div>
+      <div class="tool-row" id="tool-jcb" onclick="selectTool('jcb')">
+        <div class="tool-icon">🚜</div>
+        <div class="tool-info"><h4>JCB / Mechanical</h4><p>Very fast, strips large areas — risks damaging the burial</p></div>
+        <div class="tool-stats"><div class="cost">£25/sq</div><div class="time">Fast</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;margin:6px 0;">
+    <span style="font-family:'Cinzel',serif;color:var(--gold);font-size:.83rem;">Click squares to excavate — find the burial!</span>
+    <span id="excavSquaresLeft" style="color:var(--parchment-dark);font-size:.83rem;"></span>
+  </div>
+  <div class="trench-grid" id="trenchGrid"></div>
+  <div class="section-heading" style="margin-top:18px;">Excavation Log</div>
+  <div class="findings-log" id="findingsLog"></div>
+  <div style="margin-top:14px;">
+    <div style="font-size:.83rem;color:var(--parchment-dark);margin-bottom:3px;">Burial Discovery Progress</div>
+    <div class="progress-bar"><div class="progress-fill" id="burialProgress" style="width:0%"></div></div>
+  </div>
+  <div class="btn-group"><button class="btn btn-primary" id="excContinueBtn" onclick="completeExcavation()" disabled>Proceed to Analysis →</button></div>
+</div>
+
+<!-- ══════════ SCREEN 4: ANALYSIS ══════════ -->
+<div class="screen" id="screen-analysis">
+  <div class="section-heading">Phase 4 — Specialist Analysis</div>
+  <div class="card">
+    <h2>Purchase Specialist Reports</h2>
+    <p>Your excavation has uncovered remains. Now specialist analysis is needed to understand who this person was. Purchase reports to build up a picture. You need at least <strong>3 reports</strong> to produce a valid site assessment.</p>
+  </div>
+  <div id="reportsList"></div>
+  <div class="card" style="margin-top:14px;">
+    <h2>Reports Purchased: <span id="reportCount" style="color:var(--gold);">0 / 3 minimum</span></h2>
+    <div class="progress-bar"><div class="progress-fill" id="reportProgress" style="width:0%"></div></div>
+  </div>
+  <div class="btn-group"><button class="btn btn-primary" id="analysisContinueBtn" onclick="completeAnalysis()" disabled>Compile Site Report →</button></div>
+</div>
+
+<!-- ══════════ SCREEN 5: GAME RESULTS ══════════ -->
+<div class="screen" id="screen-results">
+  <div class="result-hero">
+    <h1 id="resultTitle" class="success">Excavation Complete!</h1>
+    <p id="resultSubtitle" style="color:var(--parchment-dark);margin-top:7px;font-size:1.05rem;"></p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-box"><div class="val" id="statBudgetSpent">£0</div><div class="lbl">Spent</div></div>
+    <div class="stat-box"><div class="val" id="statBudgetLeft">£0</div><div class="lbl">Remaining</div></div>
+    <div class="stat-box"><div class="val" id="statFinds">0</div><div class="lbl">Finds</div></div>
+    <div class="stat-box"><div class="val" id="statReports">0</div><div class="lbl">Reports</div></div>
+  </div>
+  <div id="faceSection" style="display:none;">
+    <div class="section-heading">Ancestor Reconstruction</div>
+    <div class="card">
+      <h2>Meet Your Ancestor</h2>
+      <p id="ancestorDescription"></p>
+      <div class="face-container">
+        <svg id="ancestorFace" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg" width="220" height="260">
+          <g id="face-skull" class="face-part" opacity="0">
+            <ellipse cx="120" cy="130" rx="70" ry="85" fill="#e8d5b0" stroke="#c9a84c" strokeWidth="1"/>
+            <ellipse cx="120" cy="195" rx="40" ry="25" fill="#e8d5b0" stroke="#c9a84c" strokeWidth="1"/>
+            <path d="M80 180 Q120 215 160 180" fill="none" stroke="#c9a84c" strokeWidth="1.5"/>
+          </g>
+          <g id="face-features" class="face-part" opacity="0">
+            <ellipse cx="95"  cy="120" rx="18" ry="13" fill="#c4a87a" stroke="#8b6840" strokeWidth="1"/>
+            <ellipse cx="145" cy="120" rx="18" ry="13" fill="#c4a87a" stroke="#8b6840" strokeWidth="1"/>
+            <path d="M112 140 Q120 160 128 140" fill="none" stroke="#8b6840" strokeWidth="2"/>
+            <line x1="112" y1="140" x2="108" y2="148" stroke="#8b6840" strokeWidth="1.5"/>
+            <line x1="128" y1="140" x2="132" y2="148" stroke="#8b6840" strokeWidth="1.5"/>
+          </g>
+          <g id="face-skin" class="face-part" opacity="0">
+            <ellipse cx="120" cy="130" rx="68" ry="83" fill="#d4986a" opacity=".85"/>
+            <ellipse cx="120" cy="193" rx="38" ry="23" fill="#c98050" opacity=".85"/>
+            <ellipse cx="95"  cy="120" rx="14" ry="10" fill="#3a2010"/>
+            <ellipse cx="145" cy="120" rx="14" ry="10" fill="#3a2010"/>
+            <circle cx="97"  cy="119" r="3" fill="white" opacity=".35"/>
+            <circle cx="147" cy="119" r="3" fill="white" opacity=".35"/>
+            <ellipse cx="120" cy="152" rx="12" ry="8" fill="#b87050" opacity=".6"/>
+            <path d="M103 175 Q120 185 137 175" fill="#a05040" opacity=".8"/>
+            <path d="M103 175 Q120 170 137 175" fill="#c06050" opacity=".6"/>
+            <ellipse cx="52"  cy="135" rx="10" ry="18" fill="#c98050" opacity=".85"/>
+            <ellipse cx="188" cy="135" rx="10" ry="18" fill="#c98050" opacity=".85"/>
+          </g>
+          <g id="face-hair" class="face-part" opacity="0">
+            <path d="M50 110 Q60 40 120 38 Q180 40 190 110 Q170 60 120 55 Q70 60 50 110Z" fill="#3a2010"/>
+            <path d="M78 107 Q95 100 112 107"  fill="none" stroke="#3a2010" strokeWidth="3" strokeLinecap="round"/>
+            <path d="M128 107 Q145 100 162 107" fill="none" stroke="#3a2010" strokeWidth="3" strokeLinecap="round"/>
+          </g>
+          <g id="face-label" class="face-part" opacity="0">
+            <text x="120" y="255" textAnchor="middle" fontFamily="Cinzel,serif" fontSize="11" fill="#c9a84c">The Greenshire Man</text>
+            <text x="120" y="270" textAnchor="middle" fontFamily="Crimson Text,serif" fontSize="9" fill="#8b6840" fontStyle="italic">c. 1550 BC — Middle Bronze Age</text>
+          </g>
+        </svg>
+      </div>
+      <p id="ancestorDetails" style="text-align:center;color:var(--stone);font-style:italic;font-size:.88rem;"></p>
+    </div>
+  </div>
+  <div id="failSection" style="display:none;">
+    <div class="card"><h2>Excavation Incomplete</h2><p id="failReason"></p></div>
+  </div>
+  <div id="findingsSummary"></div>
+  <div class="card" style="background:linear-gradient(135deg,#2c1a0e,#3d2410);border-color:var(--gold);">
+    <h2 style="color:var(--gold);">What Happens Next?</h2>
+    <p style="color:var(--parchment-dark);">Every professional archaeologist must understand the theory behind what they do. Complete the <strong style="color:var(--gold);">Training Module</strong> to learn about primary and secondary sources, then test your knowledge in the <strong style="color:var(--gold);">Interactive Workbook</strong>.</p>
+    <div class="btn-group"><button class="btn btn-primary" onclick="goToTraining()">Begin Training Module →</button></div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 6: TRAINING ══════════ -->
+<div class="screen" id="screen-training">
+  <div class="training-intro">
+    <h1>Training Module</h1>
+    <p>Before filing your site report, complete all four lessons below. Each lesson builds on what you discovered during the Greenshire excavation.</p>
+  </div>
+
+  <div class="lesson-track" id="lessonTrack">
+    <div class="lesson-pip active" id="lpip0">1</div>
+    <div class="lesson-pip-connector"></div>
+    <div class="lesson-pip" id="lpip1">2</div>
+    <div class="lesson-pip-connector"></div>
+    <div class="lesson-pip" id="lpip2">3</div>
+    <div class="lesson-pip-connector"></div>
+    <div class="lesson-pip" id="lpip3">4</div>
+  </div>
+
+  <!-- LESSON 1 -->
+  <div class="lesson-card" id="lesson-0">
+    <div class="lesson-header open" id="lhdr-0" onclick="toggleLesson(0)">
+      <div class="lesson-num" id="lnum-0">1</div>
+      <div class="lesson-title-wrap">
+        <h3>What Are Primary &amp; Secondary Sources?</h3>
+        <div class="obj-ref">SCO 1.0 — Objectives 1 &amp; 4</div>
+      </div>
+      <span class="lesson-chevron">▶</span>
+    </div>
+    <div class="lesson-body open" id="lbody-0">
+      <p>History is built from <strong>evidence</strong>. Archaeologists and historians use two main types of sources to learn about the past.</p>
+
+      <div class="definition-box">
+        <div class="def-card">
+          <h5>📜 Primary Source</h5>
+          <p>A document or first-hand account created by people who <em>actually lived at the time</em> of the event. Examples: diaries, letters, photographs, artefacts, oral accounts, bones, pottery.</p>
+        </div>
+        <div class="def-card">
+          <h5>📖 Secondary Source</h5>
+          <p>Material created <em>based on</em> primary (and other secondary) sources — at least one step removed from the original event. Examples: textbooks, documentaries, encyclopaedias, biographies.</p>
+        </div>
+      </div>
+
+      <p>In your Greenshire excavation, every object you dug up — the skeletal remains, the pottery sherd, the bronze awl — was a <strong>primary source</strong>. The specialist reports you purchased (osteology, radiocarbon dating) produced <strong>secondary source</strong> documents based on that primary evidence.</p>
+
+      <div class="example-box">
+        <div class="ex-label">🏺 From Your Excavation</div>
+        <p>The <strong>ceramic vessel (Food Vessel type)</strong> found in the burial is a primary source — it was made and placed there by Bronze Age people c. 1550 BC. The <strong>artefact specialist report</strong> your team produced about that vessel is a secondary source, written by experts interpreting that primary evidence.</p>
+      </div>
+
+      <h4>Why Both Matter</h4>
+      <p>Primary sources give us <em>direct evidence</em> from the past. Secondary sources help us <em>interpret and explain</em> that evidence. Neither is automatically more reliable — both must be evaluated critically. A primary source reflects only the perspective of its creator; a well-researched secondary source can synthesise many perspectives.</p>
+
+      <h4>Types of Primary Sources Used in Archaeology</h4>
+      <ul>
+        <li><strong>Written documents</strong> — letters, laws, tax records, inscriptions</li>
+        <li><strong>Oral accounts</strong> — stories and traditions passed down through generations</li>
+        <li><strong>Artefacts</strong> — tools, weapons, pottery, jewellery, clothing</li>
+        <li><strong>Human remains</strong> — bones, teeth, DNA</li>
+        <li><strong>Environmental evidence</strong> — pollen, seeds, charcoal, animal bones</li>
+      </ul>
+
+      <div class="mini-check">
+        <h4>✏️ Quick Check — Lesson 1</h4>
+        <p class="mc-question">An archaeologist finds a 3,500-year-old clay pot during a dig. A year later, she writes a book explaining what the pot tells us about Bronze Age life. Which of the following is correct?</p>
+        <div class="mc-opts" id="l0-opts">
+          <button class="mc-opt" onclick="checkLesson(0,0,1)"><span class="opt-ltr">A</span>Both the pot and the book are primary sources</button>
+          <button class="mc-opt" onclick="checkLesson(0,1,1)"><span class="opt-ltr">B</span>The pot is a primary source; the book is a secondary source</button>
+          <button class="mc-opt" onclick="checkLesson(0,2,1)"><span class="opt-ltr">C</span>The book is a primary source because it was written by someone who handled the pot</button>
+          <button class="mc-opt" onclick="checkLesson(0,3,1)"><span class="opt-ltr">D</span>Neither is a primary source because both were created after the Bronze Age</button>
+        </div>
+        <div class="mini-feedback" id="l0-fb"></div>
+        <button class="lesson-complete-btn" id="l0-done" onclick="completeLesson(0)">Mark Lesson Complete &amp; Continue ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 2 -->
+  <div class="lesson-card" id="lesson-1">
+    <div class="lesson-header" id="lhdr-1" onclick="toggleLesson(1)">
+      <div class="lesson-num" id="lnum-1">2</div>
+      <div class="lesson-title-wrap">
+        <h3>Archaeologists &amp; Historians — Who Does What?</h3>
+        <div class="obj-ref">SCO 1.0 — Objective 2</div>
+      </div>
+      <span class="lesson-chevron">▶</span>
+    </div>
+    <div class="lesson-body" id="lbody-1">
+      <p>Both archaeologists and historians help us understand the past — but they approach it differently and use different kinds of evidence.</p>
+
+      <div class="definition-box">
+        <div class="def-card">
+          <h5>⛏ Archaeologist</h5>
+          <p>Studies human activity through the <em>physical remains</em> of the past — artefacts, dig sites, human remains, environmental evidence. Works before written records exist or when records are absent.</p>
+        </div>
+        <div class="def-card">
+          <h5>📝 Historian</h5>
+          <p>Studies the past primarily through <em>written records and documents</em> — letters, diaries, newspapers, legal records. Uses both primary and secondary written sources.</p>
+        </div>
+      </div>
+
+      <p>In the Greenshire excavation, an <strong>archaeologist</strong> planned the dig, chose the trench location, and supervised the careful recovery of human remains and artefacts. A <strong>historian</strong> might use those finds alongside other written records to place the Greenshire Man within the broader story of Bronze Age Britain.</p>
+
+      <h4>Historical Inquiry — The Research Question</h4>
+      <p>Both archaeologists and historians are guided by a <strong>research question</strong>. For the Greenshire project, the question was: <em>"Who was the person buried here, and how did they live?"</em> Every decision — which survey to run, which trench to dig, which reports to purchase — was driven by that question.</p>
+
+      <div class="example-box">
+        <div class="ex-label">🔍 Research in Action</div>
+        <p>Your <strong>isotope analysis report</strong> revealed that the Greenshire Man grew up locally in southern Britain and ate a diet of cereals and animal protein. This evidence was gathered by an archaeologist (physical bone samples) and interpreted by a specialist scientist — building towards the historian's goal of telling this person's story.</p>
+      </div>
+
+      <h4>Historical Significance</h4>
+      <p>History does not focus on <em>everything</em> from the past equally. Something is historically significant if it had: <strong>(i) deep consequences</strong>, <strong>(ii) for many people</strong>, <strong>(iii) over a long period of time</strong>. The Greenshire burial is significant because it reveals how Bronze Age communities treated their dead — a practice shared across societies for thousands of years.</p>
+
+      <div class="mini-check">
+        <h4>✏️ Quick Check — Lesson 2</h4>
+        <p class="mc-question">True or False: An archaeologist and a historian do exactly the same job — the words are just two different names for the same profession.</p>
+        <div class="mc-tf" id="l1-opts">
+          <button class="mc-tf-btn" onclick="checkLessonTF(1,true,false)">True</button>
+          <button class="mc-tf-btn" onclick="checkLessonTF(1,false,false)">False</button>
+        </div>
+        <div class="mini-feedback" id="l1-fb"></div>
+        <button class="lesson-complete-btn" id="l1-done" onclick="completeLesson(1)">Mark Lesson Complete &amp; Continue ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 3 -->
+  <div class="lesson-card" id="lesson-2">
+    <div class="lesson-header" id="lhdr-2" onclick="toggleLesson(2)">
+      <div class="lesson-num" id="lnum-2">3</div>
+      <div class="lesson-title-wrap">
+        <h3>The Challenges of Creating Accurate History</h3>
+        <div class="obj-ref">SCO 1.0 — Objective 3</div>
+      </div>
+      <span class="lesson-chevron">▶</span>
+    </div>
+    <div class="lesson-body" id="lbody-2">
+      <p>Creating an accurate picture of the past is one of the most challenging tasks in any field of study. Your Greenshire excavation will have encountered several of these challenges directly.</p>
+
+      <h4>Challenge 1: Incomplete Evidence</h4>
+      <p>We do not always have access to sources of information to answer all our questions. Much of the past has been lost — destroyed, decayed, or never recorded. In the Greenshire dig, your excavation log may have noted <em>no artefacts related to music or art</em>. This does not mean those things didn't exist — only that the evidence has not survived.</p>
+
+      <h4>Challenge 2: Interpretation &amp; Inference</h4>
+      <p>Archaeologists and historians <strong>interpret</strong> the data they have and make <strong>inferences</strong> — reasoned conclusions that go beyond the direct evidence. Inferences can be wrong, which is why conclusions are always described as <em>likely</em> or <em>probable</em>, not certain.</p>
+
+      <div class="example-box">
+        <div class="ex-label">🦴 From Dig Site A vs Dig Site B</div>
+        <p>Recall the two dig sites from this excavation: Site A (coat, pot, boat, flute, lamp, knife, comb) and Site B (14 arrowheads, 7 spear points, fire pit). Site A allows <em>far more inferences</em> about daily life because of the variety of evidence. Site B tells us about hunting and warfare, but very little else. More diverse evidence = more reliable historical picture.</p>
+      </div>
+
+      <h4>Challenge 3: Perspective &amp; Bias</h4>
+      <p>The writing of history usually results in a narrative crafted from a <strong>particular perspective</strong>, containing <strong>biases and omissions</strong>. A primary source written by a king tells us about royal life; it may ignore or belittle the experiences of ordinary people. A secondary source written today might reflect modern assumptions that did not exist in the Bronze Age.</p>
+
+      <h4>Challenge 4: Changing Understanding</h4>
+      <p>Archaeologists and historians <strong>revise their conclusions</strong> when new information becomes available. This is a strength, not a weakness — it is how knowledge improves. When new skeletal remains are found, when new dating techniques emerge, or when previously untranslated texts are decoded, our understanding of the past changes.</p>
+
+      <div class="mini-check">
+        <h4>✏️ Quick Check — Lesson 3</h4>
+        <p class="mc-question">An archaeologist finds no artefacts related to music at a Bronze Age site. What is the most accurate conclusion to draw?</p>
+        <div class="mc-opts" id="l2-opts">
+          <button class="mc-opt" onclick="checkLesson(2,0,2)"><span class="opt-ltr">A</span>Bronze Age people definitely had no music or musical instruments</button>
+          <button class="mc-opt" onclick="checkLesson(2,1,2)"><span class="opt-ltr">B</span>We simply do not know about this aspect of their lives — evidence may not have survived</button>
+          <button class="mc-opt" onclick="checkLesson(2,2,2)"><span class="opt-ltr">C</span>The archaeologist made a mistake and must dig again</button>
+          <button class="mc-opt" onclick="checkLesson(2,3,2)"><span class="opt-ltr">D</span>Secondary sources will always fill these gaps in the evidence</button>
+        </div>
+        <div class="mini-feedback" id="l2-fb"></div>
+        <button class="lesson-complete-btn" id="l2-done" onclick="completeLesson(2)">Mark Lesson Complete &amp; Continue ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LESSON 4 -->
+  <div class="lesson-card" id="lesson-3">
+    <div class="lesson-header" id="lhdr-3" onclick="toggleLesson(3)">
+      <div class="lesson-num" id="lnum-3">4</div>
+      <div class="lesson-title-wrap">
+        <h3>Using Evidence to Build Historical Knowledge</h3>
+        <div class="obj-ref">SCO 1.0 — Objectives 1, 3 &amp; 4</div>
+      </div>
+      <span class="lesson-chevron">▶</span>
+    </div>
+    <div class="lesson-body" id="lbody-3">
+      <p>All historical knowledge ultimately rests on primary sources. The process of turning raw evidence into a historical account involves careful steps.</p>
+
+      <h4>Step 1: Collect the Evidence</h4>
+      <p>During the excavation you collected <strong>primary source evidence</strong> — human remains, pottery, a bronze awl, environmental samples. Without this evidence, there is no history to write.</p>
+
+      <h4>Step 2: Analyse Each Source</h4>
+      <p>Each piece of evidence must be analysed: <em>What is it? Who made it? When? What does it tell us?</em> The specialist reports (osteology, radiocarbon dating, isotope analysis, pollen analysis) are all forms of primary source analysis — turning raw data into interpreted findings.</p>
+
+      <h4>Step 3: Make Inferences — and Acknowledge Limits</h4>
+      <p>From the evidence, you can draw reasonable conclusions. But every historian must also acknowledge what the evidence <em>cannot</em> tell them. The pollen analysis told us the landscape was open farmland — but it cannot tell us what language the Greenshire Man spoke.</p>
+
+      <h4>Step 4: Evaluate Reliability</h4>
+      <p>Not all primary sources are equally reliable. Ask: <em>Who created this? When? Why? What perspective does it reflect? Can it be corroborated by other sources?</em> A reliable primary source was created at the time of the event by someone with direct experience, and can be cross-checked against other evidence.</p>
+
+      <div class="example-box">
+        <div class="ex-label">📊 The Greenshire Reports as Evidence</div>
+        <p>Your <strong>osteological analysis</strong> (bones → age, sex, health) and <strong>radiocarbon dating</strong> (bone collagen → date range) are both based on the physical remains — the primary source. When these two independent analyses agree with each other and with the artefact specialist report (Bronze Age grave goods), your historical picture becomes much more reliable.</p>
+      </div>
+
+      <h4>The Enduring Understanding</h4>
+      <p>Our knowledge of the past is <strong>based on primary sources</strong>, always <strong>incomplete</strong>, and <strong>changes over time</strong> as new evidence is found. This is the most important idea in all of historical study.</p>
+
+      <div class="mini-check">
+        <h4>✏️ Quick Check — Lesson 4</h4>
+        <p class="mc-question">Which statement best summarises how we build historical knowledge?</p>
+        <div class="mc-opts" id="l3-opts">
+          <button class="mc-opt" onclick="checkLesson(3,0,3)"><span class="opt-ltr">A</span>We collect primary source evidence, analyse it, make inferences, acknowledge limitations, and revise our understanding when new evidence appears</button>
+          <button class="mc-opt" onclick="checkLesson(3,1,3)"><span class="opt-ltr">B</span>We read secondary sources written by experts and accept their conclusions as final</button>
+          <button class="mc-opt" onclick="checkLesson(3,2,3)"><span class="opt-ltr">C</span>We study only written documents — physical artefacts are unreliable</button>
+          <button class="mc-opt" onclick="checkLesson(3,3,3)"><span class="opt-ltr">D</span>We focus only on events that were witnessed by many people at the same time</button>
+        </div>
+        <div class="mini-feedback" id="l3-fb"></div>
+        <button class="lesson-complete-btn" id="l3-done" onclick="completeLesson(3)">Mark Lesson Complete &amp; Continue ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group" id="trainingContinueWrap" style="display:none;">
+    <button class="btn btn-primary" onclick="goToWorkbook()">Open Interactive Workbook →</button>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN 7: WORKBOOK ══════════ -->
+<div class="screen" id="screen-workbook">
+  <div class="workbook-intro">
+    <h1>Interactive Workbook</h1>
+    <p>Apply what you have learned. Answer all 18 questions to complete your assessment and receive your site report certificate.</p>
+  </div>
+  <div class="wb-progress-wrap">
+    <span class="wb-progress-label" id="wbProgLabel">Question 0 of 18</span>
+    <div class="progress-bar" style="flex:1;"><div class="progress-fill" id="wbProgFill"></div></div>
+    <span class="wb-score-chip" id="wbScoreChip">Score: 0</span>
+  </div>
+  <div id="wbQuestions"></div>
+</div>
+
+<!-- ══════════ SCREEN 8: CERTIFICATE ══════════ -->
+<div class="screen" id="screen-certificate">
+  <div class="cert-wrap" id="certWrap">
+    <div class="cert-badge" id="certBadge">🏺</div>
+    <div class="cert-title" id="certTitle">SITE REPORT CERTIFICATE</div>
+    <div class="cert-name">Hunt the Ancestor · Greenshire Excavation</div>
+    <div class="cert-scores" id="certScores"></div>
+    <div class="obj-grid" id="certObjGrid"></div>
+    <p id="certFeedback" style="font-size:.92rem;color:var(--text-mid);line-height:1.7;margin:10px 0 18px;max-width:560px;margin-left:auto;margin-right:auto;"></p>
+    <button class="btn btn-primary" onclick="restartAll()" style="margin-top:6px;">Start New Excavation</button>
+  </div>
+</div>
+
+</main>
+<div class="notification" id="notification"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   PHASE / NAVIGATION
+═══════════════════════════════════════════ */
+const TOTAL_PHASES = 7; // 0-6
+
+function setPhase(n) {
+  for (let i = 0; i <= 6; i++) {
+    const dot  = document.getElementById('dot'   + i);
+    const step = document.getElementById('pstep' + i);
+    if (!dot) continue;
+    dot.classList.remove('active','done');
+    step.classList.remove('active','done');
+    if      (i < n) { dot.classList.add('done');   step.classList.add('done');   }
+    else if (i===n) { dot.classList.add('active');  step.classList.add('active'); }
+  }
+  // Hide budget on training/workbook/cert
+  document.getElementById('budgetWrap').style.display = (n <= 4) ? '' : 'none';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════ */
+const INITIAL_BUDGET = 12000;
+let state = {};
+
+function initState() {
+  state = {
+    budget: INITIAL_BUDGET,
+    surveys: new Set(),
+    surveyBonus: 0,
+    plan: null,
+    planCost: 0,
+    trenchSize: 0,
+    trenchCells: [],
+    burialCells: new Set(),
+    currentTool: 'trowel',
+    excavatedCount: 0,
+    burialFound: false,
+    burialDamaged: false,
+    finds: [],
+    purchasedReports: new Set(),
+    reportCount: 0,
+    gameSuccess: false,
+  };
+}
+
+function updateBudget(cost) {
+  state.budget -= cost;
+  const el = document.getElementById('budgetDisplay');
+  el.textContent = '£' + state.budget.toLocaleString();
+  el.className = 'amount' + (state.budget < 2000 ? ' low' : '');
+}
+function canAfford(c) { return state.budget >= c; }
+
+function notify(msg, type='') {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.className = 'notification show ' + type;
+  clearTimeout(window._nt);
+  window._nt = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function logFind(msg, highlight=false) {
+  const log = document.getElementById('findingsLog');
+  const e = document.createElement('div');
+  e.className = 'find-entry' + (highlight?' highlight':'');
+  const t = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  e.innerHTML = `<span class="time">${t}</span><span>${msg}</span>`;
+  log.appendChild(e);
+  log.scrollTop = log.scrollHeight;
+}
+
+/* ═══════════════════════════════════════════
+   GAME — PHASE 0: INTRO
+═══════════════════════════════════════════ */
+function startGame() {
+  initState();
+  setPhase(0);
+  showScreen('survey');
+}
+
+/* ═══════════════════════════════════════════
+   GAME — PHASE 1: SURVEY
+═══════════════════════════════════════════ */
+const SURVEY_OPTIONS = {
+  aerial:    {cost:800,  label:'Aerial Photography'},
+  geophys:   {cost:1400, label:'Geophysical Survey'},
+  fieldwalk: {cost:400,  label:'Field Walking'},
+  map:       {cost:200,  label:'Historic Map Research'},
+};
+
+function toggleSurvey(type, cost) {
+  const card = document.getElementById('survey-' + type);
+  if (state.surveys.has(type)) {
+    state.surveys.delete(type);
+    updateBudget(-cost);
+    card.classList.remove('selected');
+    notify('Removed: ' + SURVEY_OPTIONS[type].label);
+  } else {
+    if (!canAfford(cost)) { notify('Not enough budget!','error'); return; }
+    state.surveys.add(type);
+    updateBudget(cost);
+    card.classList.add('selected');
+    notify('Selected: ' + SURVEY_OPTIONS[type].label,'success');
+  }
+  updateSurveyResult();
+}
+
+function updateSurveyResult() {
+  const card = document.getElementById('surveyResultCard');
+  const text = document.getElementById('surveyResultText');
+  state.surveyBonus = state.surveys.size;
+  if (!state.surveys.size) { card.style.display='none'; return; }
+  let findings = [];
+  if (state.surveys.has('map'))       findings.push('Historic maps show a possible earthwork in the north-east quadrant, hinting at past activity.');
+  if (state.surveys.has('fieldwalk')) findings.push('Field walking recovered Bronze Age flint tools and sherds of prehistoric pottery concentrated in the field centre.');
+  if (state.surveys.has('aerial'))    findings.push('Aerial photography reveals a clear circular cropmark — classic signs of a ring ditch surrounding a central burial.');
+  if (state.surveys.has('geophys'))   findings.push('Geophysical survey confirms a strong magnetic anomaly consistent with a burial pit, giving precise coordinates for trench placement.');
+  card.style.display = 'block';
+  text.innerHTML = findings.join(' ');
+  document.getElementById('aerialAnom').setAttribute('opacity',  state.surveys.has('aerial')  ? '0.8' : '0');
+  document.getElementById('geophysAnom').setAttribute('opacity', state.surveys.has('geophys') ? '0.9' : '0');
+}
+
+function completeSurvey() {
+  setPhase(1);
+  showScreen('planning');
+  updateSurveyResult();
+}
+
+/* ═══════════════════════════════════════════
+   GAME — PHASE 2: PLANNING
+═══════════════════════════════════════════ */
+const PLANS = {
+  small:  {cost:600,  grid:3, burialChance:.45},
+  medium: {cost:1200, grid:5, burialChance:.8},
+  large:  {cost:2200, grid:7, burialChance:1.0},
+};
+let selectedPlan = null;
+
+function selectPlan(type) {
+  if (!canAfford(PLANS[type].cost)) { notify('Not enough budget for this plan!','error'); return; }
+  ['small','medium','large'].forEach(p => document.getElementById('plan-'+p).classList.remove('selected'));
+  document.getElementById('plan-'+type).classList.add('selected');
+  selectedPlan = type;
+  document.getElementById('planContinueBtn').disabled = false;
+  ['small','medium','large'].forEach(p => {
+    document.getElementById('trench-'+p+'-outline').setAttribute('opacity', p===type ? '1' : '.3');
+  });
+}
+
+function completePlanning() {
+  if (!selectedPlan) return;
+  const plan = PLANS[selectedPlan];
+  if (!canAfford(plan.cost)) { notify('Not enough budget!','error'); return; }
+  updateBudget(plan.cost);
+  state.plan = selectedPlan;
+  setPhase(2);
+  buildTrench(plan.grid, plan.burialChance);
+  showScreen('excavation');
+}
+
+/* ═══════════════════════════════════════════
+   GAME — PHASE 3: EXCAVATION
+═══════════════════════════════════════════ */
+function buildTrench(gridSize, burialChance) {
+  const grid = document.getElementById('trenchGrid');
+  grid.style.gridTemplateColumns = `repeat(${gridSize},1fr)`;
+  grid.innerHTML = '';
+  state.trenchCells = [];
+  state.burialCells = new Set();
+  const total = gridSize * gridSize;
+  const hasBurial = Math.random() < burialChance;
+  if (hasBurial) {
+    const ci = Math.floor(total/2);
+    [ci, ci+1, ci-1, ci+gridSize].forEach(idx => { if(idx>=0 && idx<total) state.burialCells.add(idx); });
+  }
+  const hasGeophys = state.surveys.has('geophys');
+  for (let i=0; i<total; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'trench-cell unexcavated';
+    cell.id = 'cell-'+i;
+    if (hasGeophys && state.burialCells.has(i)) cell.classList.add('target-hint');
+    cell.onclick = () => digCell(i);
+    cell.title = 'Click to excavate';
+    grid.appendChild(cell);
+    state.trenchCells.push({excavated:false, hasBurial:state.burialCells.has(i)});
+  }
+  document.getElementById('excavSquaresLeft').textContent = `(${total} squares total)`;
+  logFind('🚜 JCB removes topsoil. Manual excavation begins.');
+}
+
+const TOOLS = {
+  trowel:  {cost:80,  damageRisk:.03},
+  mattock: {cost:50,  damageRisk:.15},
+  jcb:     {cost:25,  damageRisk:.40},
+};
+const RANDOM_FINDS = [
+  'Flint flake — probable knapping waste','Fragment of Bronze Age pottery (plain ware)',
+  'Animal bone — sheep or goat','Charred cereal grain','Small fragment of burnt flint',
+  'Iron nail (intrusive, later period)','Worked bone point','Fragment of Roman tile (residual)',
+  'Hazelnut shell — charred','Charcoal deposit — possible hearth residue',
+];
+
+function selectTool(t) {
+  state.currentTool = t;
+  ['trowel','mattock','jcb'].forEach(x => document.getElementById('tool-'+x).classList.toggle('selected', x===t));
+}
+
+function digCell(i) {
+  const cellData = state.trenchCells[i];
+  if (cellData.excavated) return;
+  const tool = TOOLS[state.currentTool];
+  if (!canAfford(tool.cost)) { notify('Not enough budget!','error'); return; }
+  const cell = document.getElementById('cell-'+i);
+  cell.classList.add('digging');
+  updateBudget(tool.cost);
+  setTimeout(() => {
+    cell.classList.remove('digging');
+    cellData.excavated = true;
+    state.excavatedCount++;
+    if (cellData.hasBurial) {
+      const damaged = Math.random() < tool.damageRisk;
+      if (damaged) {
+        state.burialDamaged = true;
+        cell.classList.add('excavated-find'); cell.textContent = '⚠️';
+        logFind(`⚠️ BURIAL DISTURBED! Remains damaged.`, true);
+        notify('Warning: damage to burial detected!','error');
+      } else {
+        cell.classList.add('excavated-find'); cell.textContent = '🦴';
+        if (!state.burialFound) {
+          state.burialFound = true;
+          notify('🦴 Burial discovered!','success');
+          logFind('🦴 BURIAL FOUND! Human skeletal remains encountered.', true);
+        } else {
+          logFind('🦴 Further skeletal material exposed.');
+        }
+        state.finds.push('Human skeletal remains');
+      }
+    } else {
+      cell.classList.add('excavated-empty');
+      if (Math.random() < .35) {
+        const find = RANDOM_FINDS[Math.floor(Math.random()*RANDOM_FINDS.length)];
+        cell.textContent = '🔎';
+        logFind(`🔎 Found: ${find}`);
+        state.finds.push(find);
+      } else {
+        cell.textContent = '·';
+        logFind(`Square ${i+1}: Excavated — no significant finds.`);
+      }
+    }
+    const pct = Math.min(100, state.burialFound
+      ? Math.min(100,(state.excavatedCount/state.trenchCells.length)*120)
+      : (state.excavatedCount/state.trenchCells.length)*30);
+    document.getElementById('burialProgress').style.width = pct+'%';
+    if (state.burialFound || state.excavatedCount/state.trenchCells.length >= .7)
+      document.getElementById('excContinueBtn').disabled = false;
+  }, 600);
+}
+
+function completeExcavation() {
+  if (!state.burialFound && !confirm('The burial has not been found yet. Stop excavating?')) return;
+  setPhase(3);
+  buildReportsList();
+  showScreen('analysis');
+}
+
+/* ═══════════════════════════════════════════
+   GAME — PHASE 4: ANALYSIS
+═══════════════════════════════════════════ */
+const REPORTS = [
+  {id:'osteology',    icon:'🦴', name:'Osteological Analysis',   cost:900,  required:true,
+   desc:'Examines skeletal remains to determine age, sex, stature, and pathological conditions.',
+   reveals:'Adult male, approx 35–45 years old, ~5\'8" tall. Healed rib fractures and dental wear suggest a physically demanding lifestyle.'},
+  {id:'radiocarbon',  icon:'⚛️', name:'Radiocarbon Dating',       cost:700,  required:true,
+   desc:'Carbon-14 analysis of bone collagen gives a precise date for when the individual lived.',
+   reveals:'Calibrated date: 1650–1450 BC (Middle Bronze Age). Approximately 3,500 years ago.'},
+  {id:'isotope',      icon:'🔬', name:'Isotope Analysis',          cost:1100, required:false,
+   desc:'Strontium and oxygen isotopes in tooth enamel reveal childhood diet and geographic origin.',
+   reveals:'Grew up locally in southern Britain. Diet: predominantly terrestrial — animal protein and cereals.'},
+  {id:'pollen',       icon:'🌿', name:'Pollen & Environmental',    cost:600,  required:false,
+   desc:'Sediment samples reveal pollen, seeds, and environmental indicators from the time of burial.',
+   reveals:'Open agricultural landscape. Ribwort plantain pollen — a classic indicator of human farming activity.'},
+  {id:'artefact',     icon:'⚱️', name:'Artefact Specialist Report',cost:500,  required:false,
+   desc:'Pottery, metalwork, and grave goods are identified and dated by specialists.',
+   reveals:'A fragmentary bronze awl and a ceramic Food Vessel — typical Bronze Age grave goods confirming deliberate inhumation.'},
+  {id:'reconstruction',icon:'👤',name:'Facial Reconstruction',     cost:1200, required:false,
+   desc:'A forensic artist uses the skull to reconstruct the individual\'s likely face.',
+   reveals:'Facial reconstruction complete. Meet the Greenshire Man.'},
+];
+
+function buildReportsList() {
+  const container = document.getElementById('reportsList');
+  container.innerHTML = '';
+  REPORTS.forEach(r => {
+    const purchased = state.purchasedReports.has(r.id);
+    const canDo = canAfford(r.cost) || purchased;
+    const div = document.createElement('div');
+    div.className = 'report-item' + (purchased?' purchased':'');
+    div.id = 'report-item-'+r.id;
+    div.innerHTML = `
+      <div class="report-icon">${r.icon}</div>
+      <div class="report-info">
+        <h4>${r.name} ${r.required?'<span style="color:var(--rust);font-size:.68rem;">REQUIRED</span>':''}</h4>
+        <p>${r.desc}</p>
+        ${purchased?`<p style="color:var(--forest);font-size:.82rem;margin-top:4px;">✓ ${r.reveals}</p>`:''}
+      </div>
+      <div class="report-action">
+        ${purchased
+          ? '<span style="color:var(--forest);font-family:Cinzel,serif;font-size:.78rem;">✓ Done</span>'
+          : `<button class="btn btn-primary" style="font-size:.72rem;padding:6px 13px;" onclick="purchaseReport('${r.id}')" ${!canDo?'disabled':''}>£${r.cost.toLocaleString()}</button>`
+        }
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function purchaseReport(id) {
+  const report = REPORTS.find(r=>r.id===id);
+  if (!canAfford(report.cost)) { notify('Not enough budget!','error'); return; }
+  updateBudget(report.cost);
+  state.purchasedReports.add(id);
+  state.reportCount++;
+  const minMet = state.reportCount >= 3;
+  document.getElementById('reportCount').textContent = state.reportCount + (minMet?' ✓':' / 3 minimum');
+  document.getElementById('reportProgress').style.width = Math.min(100,(state.reportCount/6)*100)+'%';
+  if (minMet) document.getElementById('analysisContinueBtn').disabled = false;
+  notify('Report purchased: '+report.name,'success');
+  buildReportsList();
+}
+
+function completeAnalysis() {
+  setPhase(4);
+  buildGameResults();
+  showScreen('results');
+}
+
+/* ═══════════════════════════════════════════
+   GAME — PHASE 5: GAME RESULTS
+═══════════════════════════════════════════ */
+function buildGameResults() {
+  const spent = INITIAL_BUDGET - state.budget;
+  state.gameSuccess = state.burialFound && state.reportCount >= 3;
+  document.getElementById('statBudgetSpent').textContent = '£'+spent.toLocaleString();
+  document.getElementById('statBudgetLeft').textContent  = '£'+state.budget.toLocaleString();
+  document.getElementById('statFinds').textContent       = state.finds.length;
+  document.getElementById('statReports').textContent     = state.reportCount;
+  const title    = document.getElementById('resultTitle');
+  const subtitle = document.getElementById('resultSubtitle');
+  if (state.gameSuccess) {
+    title.textContent = 'Excavation Complete!'; title.className = 'success';
+    const quality = state.reportCount>=5?'outstanding':state.reportCount>=4?'excellent':'good';
+    subtitle.textContent = `A ${quality} excavation. The Greenshire burial has been fully documented.`;
+    document.getElementById('faceSection').style.display = 'block';
+    document.getElementById('failSection').style.display = 'none';
+    let desc = 'Based on your analysis, this individual lived approximately 3,500 years ago during the Middle Bronze Age.';
+    if (state.purchasedReports.has('osteology'))   desc += ' He was a robust adult male, 35–45 years old.';
+    if (state.purchasedReports.has('radiocarbon'))  desc += ' Radiocarbon dating places his death between 1650–1450 BC.';
+    if (state.purchasedReports.has('isotope'))      desc += ' Isotope analysis shows he was local to southern Britain.';
+    document.getElementById('ancestorDescription').textContent = desc;
+    const hasFace = state.purchasedReports.has('reconstruction');
+    document.getElementById('ancestorDetails').textContent = hasFace
+      ? 'Facial reconstruction by specialist artist based on recovered skull morphology.'
+      : 'Facial reconstruction was not commissioned.';
+    revealFace(hasFace);
+  } else {
+    title.textContent = state.budget<=0?'Budget Exhausted!':'Excavation Incomplete'; title.className='fail';
+    subtitle.textContent = 'The excavation did not yield enough data to compile a site report.';
+    document.getElementById('faceSection').style.display = 'none';
+    document.getElementById('failSection').style.display = 'block';
+    const reason = !state.burialFound
+      ? 'The burial was not located within your trench area. The quarry company has moved in.'
+      : state.reportCount<3
+        ? 'Insufficient specialist reports were purchased to produce a valid site assessment.'
+        : 'Budget ran out before excavation could be completed.';
+    document.getElementById('failReason').textContent = reason;
+  }
+  if (state.finds.length > 0) {
+    document.getElementById('findingsSummary').innerHTML = `
+      <div class="section-heading">All Finds (${state.finds.length})</div>
+      <div class="card"><p>${state.finds.map((f,i)=>`<strong>${i+1}.</strong> ${f}`).join(' · ')}</p></div>`;
+  }
+}
+
+function revealFace(hasFace) {
+  const layers = ['face-skull','face-features','face-skin','face-hair','face-label'];
+  if (!hasFace) { setTimeout(()=>document.getElementById('face-skull').setAttribute('opacity','1'),500); return; }
+  layers.forEach((id,i) => setTimeout(()=>document.getElementById(id).setAttribute('opacity','1'), 600+i*900));
+}
+
+/* ═══════════════════════════════════════════
+   TRAINING MODULE
+═══════════════════════════════════════════ */
+let lessonsDone = [false,false,false,false];
+let lessonChecked = [false,false,false,false];
+
+function goToTraining() {
+  setPhase(5);
+  showScreen('training');
+}
+
+function toggleLesson(idx) {
+  const hdr  = document.getElementById('lhdr-'+idx);
+  const body = document.getElementById('lbody-'+idx);
+  if (hdr.classList.contains('locked')) return;
+  const isOpen = hdr.classList.contains('open');
+  hdr.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+function checkLesson(lessonIdx, chosen, correct) {
+  if (lessonChecked[lessonIdx]) return;
+  lessonChecked[lessonIdx] = true;
+  const opts = document.getElementById('l'+lessonIdx+'-opts').querySelectorAll('.mc-opt');
+  opts.forEach((btn,i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct-ans');
+    else if (i === chosen) btn.classList.add('wrong-ans');
+  });
+  const isCorrect = chosen === correct;
+  showMiniFeedback(lessonIdx, isCorrect);
+  if (isCorrect) document.getElementById('l'+lessonIdx+'-done').classList.add('show');
+  else {
+    // Still allow completing after seeing right answer
+    setTimeout(()=>document.getElementById('l'+lessonIdx+'-done').classList.add('show'), 1200);
+  }
+}
+
+function checkLessonTF(lessonIdx, chosen, correct) {
+  if (lessonChecked[lessonIdx]) return;
+  lessonChecked[lessonIdx] = true;
+  const container = document.getElementById('l'+lessonIdx+'-opts');
+  const trueBtn  = container.querySelector('.mc-tf-btn:first-child');
+  const falseBtn = container.querySelector('.mc-tf-btn:last-child');
+  trueBtn.disabled = falseBtn.disabled = true;
+  // correct answer is false
+  if (chosen === true)  { trueBtn.classList.add('wrong-ans');   falseBtn.classList.add('correct-ans'); }
+  else                   { falseBtn.classList.add('correct-ans'); }
+  const isCorrect = chosen === correct;
+  showMiniFeedback(lessonIdx, isCorrect);
+  setTimeout(()=>document.getElementById('l'+lessonIdx+'-done').classList.add('show'), isCorrect?0:1200);
+}
+
+const MINI_FEEDBACKS = [
+  { correct: 'Correct! The pot is the primary source — created at the time. The book is a secondary source — created later, based on the primary evidence.',
+    wrong:   'Not quite. The clay pot was made during the Bronze Age — it\'s the primary source. The book written by the archaeologist is based on that evidence, making it a secondary source.' },
+  { correct: 'Correct! While both professionals study the past, archaeologists focus on physical remains and artefacts while historians focus primarily on written records.',
+    wrong:   'Not quite. Archaeologists and historians do related but different work. Archaeologists analyse physical remains; historians focus primarily on written documents and records.' },
+  { correct: 'Correct! The absence of evidence does not mean an absence of the thing itself. Archaeologists must honestly acknowledge what the evidence cannot tell them.',
+    wrong:   'Not quite. The absence of artefacts does not prove something didn\'t exist — many materials don\'t survive thousands of years. Historians and archaeologists must acknowledge these gaps.' },
+  { correct: 'Correct! This describes the complete process of historical inquiry: collect, analyse, infer, acknowledge limits, and revise when new evidence arrives.',
+    wrong:   'Not quite. Building historical knowledge is an active, critical process: we analyse primary evidence, make careful inferences, acknowledge what we don\'t know, and update our understanding over time.' },
+];
+
+function showMiniFeedback(idx, correct) {
+  const fb = document.getElementById('l'+idx+'-fb');
+  fb.className = 'mini-feedback ' + (correct?'correct':'incorrect');
+  fb.innerHTML = (correct ? '✅ ' : '❌ ') + (correct ? MINI_FEEDBACKS[idx].correct : MINI_FEEDBACKS[idx].wrong);
+}
+
+function completeLesson(idx) {
+  lessonsDone[idx] = true;
+  document.getElementById('lnum-'+idx).classList.add('done');
+  document.getElementById('lpip'+idx).classList.add('done');
+  document.getElementById('lhdr-'+idx).classList.remove('open');
+  document.getElementById('lbody-'+idx).classList.remove('open');
+  // Unlock next
+  if (idx < 3) {
+    const nextHdr = document.getElementById('lhdr-'+(idx+1));
+    nextHdr.classList.remove('locked');
+    document.getElementById('lpip'+(idx+1)).classList.add('active');
+    // Auto-open next
+    document.getElementById('lhdr-'+(idx+1)).classList.add('open');
+    document.getElementById('lbody-'+(idx+1)).classList.add('open');
+    setTimeout(() => document.getElementById('lesson-'+(idx+1)).scrollIntoView({behavior:'smooth',block:'start'}), 200);
+  }
+  if (lessonsDone.every(Boolean)) {
+    document.getElementById('trainingContinueWrap').style.display = 'flex';
+    setTimeout(()=>document.getElementById('trainingContinueWrap').scrollIntoView({behavior:'smooth',block:'start'}),300);
+  }
+}
+
+// Lock lessons 2-4 on load
+window.addEventListener('DOMContentLoaded', () => {
+  [1,2,3].forEach(i => document.getElementById('lhdr-'+i).classList.add('locked'));
+});
+
+/* ═══════════════════════════════════════════
+   WORKBOOK — QUESTION BANK
+═══════════════════════════════════════════ */
+const WB_QUESTIONS = [
+  // Section 1: Defining Sources
+  { section:'Defining Sources', icon:'📚', obj:[1,4], type:'mcq', badge:'badge-def', badgeLabel:'Definition',
+    question:'A <strong>primary source</strong> is best described as:',
+    options:['A book written about an event many years after it happened','A first-hand account or document created by people who lived at the time of the event','A summary written by a teacher or textbook author','A website that explains what happened in ancient times'],
+    correct:1,
+    feedback:'Primary sources are first-hand accounts — documents, oral accounts, artefacts, or other evidence created at the time of the event by people who were there.',
+    sco:'SCO 1.0 / Delineation 1.1 — Primary Source definition' },
+
+  { section:'Defining Sources', icon:'📚', obj:[1,4], type:'mcq', badge:'badge-def', badgeLabel:'Definition',
+    question:'A <strong>secondary source</strong> is different from a primary source because it:',
+    options:['Was written before the event happened','Is always more accurate than a primary source','Is created based on primary (and other secondary) sources and is at least one step removed from the original event','Can only be found in a library'],
+    correct:2,
+    feedback:'Secondary sources are materials created based on primary (and other secondary) sources — at least one step removed from the original event.',
+    sco:'SCO 1.0 / Delineation 1.1 — Secondary Source definition' },
+
+  { section:'Defining Sources', icon:'📚', obj:[4], type:'mcq', badge:'badge-app', badgeLabel:'Application',
+    question:'Which of the following is the best example of a <strong>primary source</strong>?',
+    options:['A documentary film about the building of the pyramids','A social studies textbook chapter about ancient Egypt','A diary written by a settler in Atlantic Canada in 1750','An encyclopaedia entry about the Middle Ages'],
+    correct:2,
+    feedback:'The diary was written by someone who lived through those events — that makes it a primary source. Documentaries, textbooks, and encyclopaedias are secondary sources.',
+    sco:'SCO 1.0 / Delineation 1.1 — Identifying primary sources' },
+
+  { section:'Defining Sources', icon:'📚', obj:[4], type:'mcq', badge:'badge-app', badgeLabel:'Application',
+    question:'Your teacher shows you a <em>clay pot</em> dug up from an ancient site. This artefact is:',
+    options:['A secondary source, because it needs to be interpreted by a historian','A primary source, because it was made by people who actually lived at that time','Neither a primary nor a secondary source','A primary source only if it has writing on it'],
+    correct:1,
+    feedback:'Artefacts — objects made or used by people in the past — are primary sources. They were created at the time and give us direct evidence about how people lived.',
+    sco:'SCO 1.0 / Delineation 1.1 — Artefacts as primary sources' },
+
+  { section:'Defining Sources', icon:'📚', obj:[4], type:'tf', badge:'badge-def', badgeLabel:'True / False',
+    question:'True or False: A secondary source is <strong>always</strong> less reliable than a primary source.',
+    correct:false,
+    feedback:'False. Secondary sources can be very reliable — historians carefully analyse many sources before writing. Primary sources also reflect only one perspective and must be evaluated critically. Both types must be assessed on their own merits.',
+    sco:'SCO 1.0 / Critical Thinking — Evaluating source reliability' },
+
+  // Section 2: Archaeologists & Historians
+  { section:'Archaeologists & Historians', icon:'⛏️', obj:[2], type:'mcq', badge:'badge-def', badgeLabel:'Definition',
+    question:'An <strong>archaeologist</strong> and a <strong>historian</strong> both help us understand the past. What is the key difference in how they work?',
+    options:['Archaeologists study the present; historians study the future','Archaeologists study physical remains and artefacts; historians study written records and documents','Archaeologists work indoors; historians work outdoors','There is no real difference — they do the same job'],
+    correct:1,
+    feedback:'Archaeologists explore the past through physical remains — artefacts, dig sites, and objects. Historians focus on written records and documents. Both use primary sources.',
+    sco:'SCO 1.0 / Delineation 1.2 — Roles of archaeologists and historians' },
+
+  { section:'Archaeologists & Historians', icon:'⛏️', obj:[2], type:'mcq', badge:'badge-app', badgeLabel:'Application',
+    question:'An expert carefully uncovers objects buried underground and uses them to write about how people lived thousands of years ago. This person is most likely a(n):',
+    options:['Geographer','Economist','Archaeologist','Journalist'],
+    correct:2,
+    feedback:'An archaeologist studies human activity based on the analysis of objects and changes to the environment resulting from human activity.',
+    sco:'SCO 1.0 / Delineation 1.2 — Identifying the role of an archaeologist' },
+
+  { section:'Archaeologists & Historians', icon:'⛏️', obj:[2], type:'mcq', badge:'badge-app', badgeLabel:'Application',
+    question:'Historical inquiry is guided by:',
+    options:['Random exploration of any objects that look interesting','A research question that the archaeologist or historian is trying to answer','Whatever the government decides is important to study','Only written documents — oral accounts are not used'],
+    correct:1,
+    feedback:'Historical inquiry is always guided by a research question — for example, "How were the lives of people in northern Labrador during the ancient era influenced by their environment?"',
+    sco:'SCO 1.0 / Delineation 1.2 — Historical inquiry process' },
+
+  { section:'Archaeologists & Historians', icon:'⛏️', obj:[2], type:'tf', badge:'badge-def', badgeLabel:'True / False',
+    question:'True or False: History focuses on <em>everything</em> that happened in the past, equally.',
+    correct:false,
+    feedback:'False. History focuses on what is identified as historically significant — events that had deep consequences, for many people, over a long period of time.',
+    sco:'SCO 1.0 / Delineation 1.2 — Historical significance' },
+
+  // Section 3: Challenges
+  { section:'Challenges of History', icon:'🔍', obj:[3], type:'mcq', badge:'badge-ana', badgeLabel:'Analysis',
+    question:'Why is our knowledge of the past considered <strong>incomplete</strong>?',
+    options:['Because historians are not very good at their jobs','Because we do not always have access to sources of information to answer all of our questions','Because the past happened too recently to study','Because secondary sources replace all primary sources over time'],
+    correct:1,
+    feedback:'Our knowledge is incomplete because we don\'t always have access to the sources we need. Many artefacts were destroyed, lost, or never recorded.',
+    sco:'SCO 1.0 / Delineation 1.3 — Challenges of historical knowledge' },
+
+  { section:'Challenges of History', icon:'🔍', obj:[3], type:'mcq', badge:'badge-ana', badgeLabel:'Analysis',
+    question:'When archaeologists and historians make <strong>inferences</strong> from evidence, this means:',
+    options:['They are making up stories about the past with no evidence','They are drawing reasonable conclusions based on the available evidence, which may be limited or incomplete','They are copying what other historians have already written','They are using only secondary sources'],
+    correct:1,
+    feedback:'Archaeologists and historians interpret the data they have and make inferences — reasonable conclusions based on available evidence. Because evidence is often limited, conclusions may also be limited.',
+    sco:'SCO 1.0 / Delineation 1.3 — Interpretation and inference' },
+
+  { section:'Challenges of History', icon:'🔍', obj:[3], type:'mcq', badge:'badge-eval', badgeLabel:'Evaluation',
+    question:'What happens when new evidence about the past is discovered?',
+    options:['The old history is permanently wrong and must be completely erased','Nothing changes — historical conclusions are final','Archaeologists and historians revise their conclusions, which is why our understanding of the past is always changing','Only scientists can update historical knowledge'],
+    correct:2,
+    feedback:'When new information becomes available, archaeologists and historians revise their conclusions. This is what makes history an exciting, living field of study.',
+    sco:'SCO 1.0 / Delineation 1.3 — Revising historical understanding' },
+
+  { section:'Challenges of History', icon:'🔍', obj:[3], type:'mcq', badge:'badge-eval', badgeLabel:'Evaluation',
+    question:'A written account of a battle was created by the winning side\'s general. What challenge does this present for a historian?',
+    options:['It is a secondary source so it cannot be used at all','It is likely to contain bias and omissions — reflecting only one perspective','It is too old to be reliable','Written accounts are always more accurate than artefacts'],
+    correct:1,
+    feedback:'The writing of history usually results in a narrative crafted from a particular perspective, containing biases and omissions. This is why historians look at multiple sources.',
+    sco:'SCO 1.0 / Delineation 1.3 — Bias, perspective, omissions' },
+
+  { section:'Challenges of History', icon:'🔍', obj:[3], type:'tf', badge:'badge-ana', badgeLabel:'True / False',
+    question:'True or False: Because understanding the past involves interpretation, the writing of history is an analytic and evaluative process — not simply a record of facts.',
+    correct:true,
+    feedback:'True. Because evidence must be interpreted and inferences must be made, writing history is an analytic and evaluative process requiring critical thinking.',
+    sco:'SCO 1.0 / Delineation 1.3 — History as analytic process' },
+
+  // Section 4: Using Sources
+  { section:'Using Sources', icon:'🗂️', obj:[1,4], type:'mcq', badge:'badge-app', badgeLabel:'Application',
+    question:'Dig Site A has: animal-skin coat, cooking pot, boat, flute, oil lamp, knife blade, and comb. Dig Site B has only: 14 arrowheads, a fire pit, and 7 spear points. Which site provides <em>better archaeological data</em> to write a detailed account of how people lived?',
+    options:['Dig Site B — because weapons tell us more about a society','Dig Site A — because the variety of objects reveals more about daily life, food, music, tools, and travel','Both sites are equally useful','Neither site — only written documents count as valid historical evidence'],
+    correct:1,
+    feedback:'Dig Site A provides a much richer variety of artefacts revealing many aspects of daily life. Dig Site B has mostly the same type of object repeated, giving limited information about the society.',
+    sco:'SCO 1.0 — Sample Performance Indicator: Archaeological data quality' },
+
+  { section:'Using Sources', icon:'🗂️', obj:[1], type:'mcq', badge:'badge-app', badgeLabel:'Application',
+    question:'Primary sources can be used to construct historical knowledge because they:',
+    options:['Are always easier to find than secondary sources','Provide direct evidence from people who lived at the time, giving insight into their experiences and daily life','Are written in simpler language than secondary sources','Can never be biased or one-sided'],
+    correct:1,
+    feedback:'Primary sources provide direct evidence from the period being studied. By analysing these sources, archaeologists and historians build an understanding of what life was like in the past.',
+    sco:'SCO 1.0 / Delineation 1.1 — Primary sources and historical knowledge' },
+
+  { section:'Using Sources', icon:'🗂️', obj:[1,3], type:'mcq', badge:'badge-eval', badgeLabel:'Evaluation',
+    question:'What makes a primary source <strong>reliable</strong>?',
+    options:['It must have been written by a famous person and printed in a book','It should be recent — sources more than 100 years old are not reliable','It was created at the time of the event by someone with direct experience, and can be verified against other sources','It must be a physical object — written accounts are never reliable'],
+    correct:2,
+    feedback:'A reliable primary source was created at the time of the event by someone with direct experience. Reliability is strengthened when a source can be corroborated by other sources.',
+    sco:'SCO 1.0 / Critical Thinking — Reliability of primary sources' },
+
+  { section:'Using Sources', icon:'🗂️', obj:[1,2,3,4], type:'mcq', badge:'badge-eval', badgeLabel:'Evaluation',
+    question:'Which statement <strong>best</strong> summarises our understanding of the past?',
+    options:['We know everything about the past because historians have studied it for hundreds of years','We can never know anything about the past because all primary sources are biased','Our knowledge of the past is based on primary sources, is always incomplete, and changes over time as new evidence is discovered','Only written primary sources give us accurate knowledge'],
+    correct:2,
+    feedback:'This reflects all four objectives: primary sources build historical knowledge; archaeologists and historians interpret this evidence; understanding is incomplete and subject to revision; a variety of source types are used.',
+    sco:'SCO 1.0 — Enduring Understanding' },
+];
+
+let wbAnswered = 0, wbScore = 0;
+let wbSelected = {};
+let wbObjScores = {1:{q:0,c:0},2:{q:0,c:0},3:{q:0,c:0},4:{q:0,c:0}};
+
+function goToWorkbook() {
+  setPhase(6);
+  wbAnswered = 0; wbScore = 0; wbSelected = {};
+  wbObjScores = {1:{q:0,c:0},2:{q:0,c:0},3:{q:0,c:0},4:{q:0,c:0}};
+  buildWorkbook();
+  showScreen('workbook');
+}
+
+function buildWorkbook() {
+  const container = document.getElementById('wbQuestions');
+  container.innerHTML = '';
+  let lastSection = null;
+  WB_QUESTIONS.forEach((q, i) => {
+    if (q.section !== lastSection) {
+      const div = document.createElement('div');
+      div.className = 'qsec-divider';
+      div.innerHTML = `<div class="qsec-line"></div><span class="qsec-name">${q.icon} ${q.section}</span><div class="qsec-line"></div>`;
+      container.appendChild(div);
+      lastSection = q.section;
+    }
+    container.appendChild(buildWbCard(q, i));
+  });
+  updateWbProgress();
+}
+
+function buildWbCard(q, i) {
+  const card = document.createElement('div');
+  card.className = 'q-card'; card.id = 'wbcard-'+i;
+  let optHTML = '';
+  if (q.type === 'mcq') {
+    optHTML = `<div class="wb-opts">`+q.options.map((opt,j)=>
+      `<button class="wb-opt" id="wbopt-${i}-${j}" onclick="wbSelectMCQ(${i},${j})">
+        <span class="wb-opt-ltr">${String.fromCharCode(65+j)}</span><span>${opt}</span>
+      </button>`).join('')+`</div>`;
+  } else {
+    optHTML = `<div class="wb-tf">
+      <button class="wb-tf-btn" id="wbopt-${i}-true"  onclick="wbSelectTF(${i},true)">True</button>
+      <button class="wb-tf-btn" id="wbopt-${i}-false" onclick="wbSelectTF(${i},false)">False</button>
+    </div>`;
+  }
+  card.innerHTML = `
+    <div class="q-meta">
+      <span class="q-num">Q${i+1}</span>
+      <span class="q-badge ${q.badge}">${q.badgeLabel}</span>
+      ${q.obj.map(o=>`<span class="q-badge">Obj ${o}</span>`).join('')}
+    </div>
+    <p class="q-text">${q.question}</p>
+    ${optHTML}
+    <div class="wb-feedback" id="wbfb-${i}"></div>`;
+  return card;
+}
+
+function wbSelectMCQ(qIdx, optIdx) {
+  if (wbSelected[qIdx] !== undefined) return;
+  wbSelected[qIdx] = optIdx;
+  const q = WB_QUESTIONS[qIdx];
+  q.options.forEach((_,j) => {
+    const btn = document.getElementById(`wbopt-${qIdx}-${j}`);
+    btn.disabled = true;
+    if (j === q.correct) btn.classList.add('correct-ans');
+    else if (j === optIdx) btn.classList.add('wrong-ans');
+  });
+  wbShowFeedback(qIdx, optIdx===q.correct, q);
+  wbRecord(qIdx, optIdx===q.correct);
+}
+
+function wbSelectTF(qIdx, val) {
+  if (wbSelected[qIdx] !== undefined) return;
+  wbSelected[qIdx] = val;
+  const q = WB_QUESTIONS[qIdx];
+  const tBtn = document.getElementById(`wbopt-${qIdx}-true`);
+  const fBtn = document.getElementById(`wbopt-${qIdx}-false`);
+  tBtn.disabled = fBtn.disabled = true;
+  const correct = val === q.correct;
+  if (val===true)  tBtn.classList.add(correct?'correct-ans':'wrong-ans');
+  if (val===false) fBtn.classList.add(correct?'correct-ans':'wrong-ans');
+  if (q.correct===true  && !correct) tBtn.classList.add('correct-ans');
+  if (q.correct===false && !correct) fBtn.classList.add('correct-ans');
+  wbShowFeedback(qIdx, correct, q);
+  wbRecord(qIdx, correct);
+}
+
+function wbShowFeedback(qIdx, correct, q) {
+  const fb = document.getElementById('wbfb-'+qIdx);
+  fb.className = 'wb-feedback '+(correct?'correct':'incorrect');
+  fb.innerHTML = `${correct?'✅ <strong>Correct!</strong>':'❌ <strong>Not quite.</strong>'} ${q.feedback}<span class="fb-sco">📌 ${q.sco}</span>`;
+  fb.style.display = 'block';
+  document.getElementById('wbcard-'+qIdx).classList.add(correct?'correct':'incorrect');
+  wbAnswered++;
+  updateWbProgress();
+  if (wbAnswered === WB_QUESTIONS.length) setTimeout(showCertificate, 800);
+}
+
+function wbRecord(qIdx, correct) {
+  if (correct) wbScore++;
+  WB_QUESTIONS[qIdx].obj.forEach(o => {
+    wbObjScores[o].q++;
+    if (correct) wbObjScores[o].c++;
+  });
+}
+
+function updateWbProgress() {
+  const pct = (wbAnswered/WB_QUESTIONS.length)*100;
+  document.getElementById('wbProgFill').style.width = pct+'%';
+  document.getElementById('wbProgLabel').textContent = `Question ${wbAnswered} of ${WB_QUESTIONS.length}`;
+  document.getElementById('wbScoreChip').textContent = `Score: ${wbScore}/${wbAnswered}`;
+}
+
+/* ═══════════════════════════════════════════
+   CERTIFICATE
+═══════════════════════════════════════════ */
+function showCertificate() {
+  const pct = Math.round((wbScore/WB_QUESTIONS.length)*100);
+  let grade, badgeClass, badgeEmoji, feedback;
+  if (pct >= 90) {
+    grade='A — Outstanding'; badgeClass='gold-badge'; badgeEmoji='🥇';
+    feedback='Exceptional work! You have demonstrated mastery of primary and secondary sources, the roles of archaeologists and historians, and the challenges of creating historical knowledge. Your Greenshire site report is of the highest professional standard.';
+  } else if (pct >= 80) {
+    grade='B — Very Good'; badgeClass='silver-badge'; badgeEmoji='🥈';
+    feedback='Excellent performance! You have a strong grasp of all four objectives. Review any objectives marked "Needs Review" and you will be fully ready to move on to investigating past societies.';
+  } else if (pct >= 70) {
+    grade='C — Good'; badgeClass='bronze-badge'; badgeEmoji='🥉';
+    feedback='Good work! You understand the main ideas. Revisit the training lessons for any objectives you did not fully meet, and try the workbook again to improve your score.';
+  } else if (pct >= 60) {
+    grade='D — Developing'; badgeClass='bronze-badge'; badgeEmoji='📜';
+    feedback='You are developing your understanding of these concepts. Review the training module carefully — especially the definitions of primary and secondary sources and the challenges historians face.';
+  } else {
+    grade='Not Yet Met'; badgeClass='fail-badge'; badgeEmoji='🔄';
+    feedback='Keep working at it! Re-read each lesson and pay close attention to the difference between primary and secondary sources, and why historical knowledge is always incomplete and changing. Try the workbook again.';
+  }
+  document.getElementById('certBadge').className = 'cert-badge '+badgeClass;
+  document.getElementById('certBadge').textContent = badgeEmoji;
+  document.getElementById('certTitle').textContent = grade;
+  document.getElementById('certScores').innerHTML = `
+    <div class="cert-score-box"><div class="csv">${wbScore}/${WB_QUESTIONS.length}</div><div class="csl">Workbook Score</div></div>
+    <div class="cert-score-box"><div class="csv">${pct}%</div><div class="csl">Percentage</div></div>
+    <div class="cert-score-box"><div class="csv">${state.gameSuccess?'✓':'✗'}</div><div class="csl">Excavation ${state.gameSuccess?'Success':'Incomplete'}</div></div>
+    <div class="cert-score-box"><div class="csv">4/4</div><div class="csl">Lessons Completed</div></div>`;
+
+  const objNames = {
+    1:{short:'Objective 1',desc:'Explain how primary sources construct historical knowledge'},
+    2:{short:'Objective 2',desc:'Describe how archaeologists & historians help us understand the past'},
+    3:{short:'Objective 3',desc:'Describe the challenges of creating accurate history'},
+    4:{short:'Objective 4',desc:'Identify and use primary & secondary sources'},
+  };
+  const grid = document.getElementById('certObjGrid');
+  grid.innerHTML = '';
+  [1,2,3,4].forEach(o => {
+    const {q,c} = wbObjScores[o];
+    const met = q>0 && (c/q)>=.7;
+    const item = document.createElement('div');
+    item.className = 'obj-item '+(met?'met':'not-met');
+    item.innerHTML = `<h4>${objNames[o].short}</h4><p>${objNames[o].desc}</p>
+      <p style="margin-top:5px;font-weight:600;">${c}/${q} correct</p>
+      <p class="obj-status">${met?'✓ Objective Met':'✗ Needs Review'}</p>`;
+    grid.appendChild(item);
+  });
+  document.getElementById('certFeedback').textContent = feedback;
+  showScreen('certificate');
+}
+
+/* ═══════════════════════════════════════════
+   RESTART ALL
+═══════════════════════════════════════════ */
+function restartAll() {
+  lessonsDone = [false,false,false,false];
+  lessonChecked = [false,false,false,false];
+  // Reset lesson UI
+  [0,1,2,3].forEach(i => {
+    document.getElementById('lnum-'+i).classList.remove('done');
+    document.getElementById('lpip'+i).classList.remove('done','active');
+    const fb = document.getElementById('l'+i+'-fb');
+    if (fb) { fb.className='mini-feedback'; fb.textContent=''; }
+    document.getElementById('l'+i+'-done').classList.remove('show');
+    const opts = document.querySelectorAll('#l'+i+'-opts .mc-opt, #l'+i+'-opts .mc-tf-btn');
+    opts.forEach(b=>{b.disabled=false;b.classList.remove('correct-ans','wrong-ans');});
+    if (i>0) document.getElementById('lhdr-'+i).classList.add('locked');
+    document.getElementById('lhdr-'+i).classList.remove('open');
+    document.getElementById('lbody-'+i).classList.remove('open');
+  });
+  document.getElementById('lpip0').classList.add('active');
+  document.getElementById('lhdr-0').classList.add('open');
+  document.getElementById('lbody-0').classList.add('open');
+  document.getElementById('trainingContinueWrap').style.display='none';
+  // Reset face
+  ['face-skull','face-features','face-skin','face-hair','face-label'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.setAttribute('opacity','0');
+  });
+  // Reset game UI
+  document.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('surveyResultCard').style.display='none';
+  document.getElementById('planContinueBtn').disabled=true;
+  document.getElementById('trenchGrid').innerHTML='';
+  document.getElementById('findingsLog').innerHTML='';
+  document.getElementById('excContinueBtn').disabled=true;
+  document.getElementById('analysisContinueBtn').disabled=true;
+  document.getElementById('reportCount').textContent='0 / 3 minimum';
+  document.getElementById('reportProgress').style.width='0%';
+  document.getElementById('burialProgress').style.width='0%';
+  document.getElementById('findingsSummary').innerHTML='';
+  selectedPlan=null;
+  ['aerial','geophys'].forEach(x=>{const el=document.getElementById(x+'Anom');if(el)el.setAttribute('opacity','0');});
+  ['small','medium','large'].forEach(p=>{document.getElementById('trench-'+p+'-outline').setAttribute('opacity','.3');});
+  initState();
+  document.getElementById('budgetDisplay').textContent='£'+INITIAL_BUDGET.toLocaleString();
+  document.getElementById('budgetDisplay').className='amount';
+  setPhase(0);
+  showScreen('intro');
+}
+
+// Boot
+initState();
+</script>
+</body>
+</html>
